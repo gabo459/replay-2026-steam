@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Resumen del Año en Steam — Generador Público</title>
+  <title>Resumen del Año en Steam</title>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
@@ -121,9 +121,7 @@
       min-height: 18px;
     }
     .status-msg.error { color: #f87171; }
-    .status-msg a { color: var(--aqua); text-decoration: underline; }
 
-    /* Póster principal */
     #poster {
       width: 100%;
       max-width: 1120px;
@@ -155,7 +153,6 @@
       pointer-events: none;
       transform: scale(1.04);
     }
-
     .hero-mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .hero-overlay {
@@ -190,7 +187,7 @@
     .year-pill { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--text); padding: 4px 10px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
     .year-pill.active { background: var(--cyan); color: #09101a; border-color: var(--cyan); }
 
-    .intro-headline { font-size: 1.25rem; font-weight: 700; color: #e2e8f0; }
+    .intro-headline { font-size: 1.2rem; font-weight: 700; color: #e2e8f0; }
     .intro-headline strong { color: var(--aqua); }
 
     .highlights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -198,8 +195,8 @@
     .hl-card.card-games { background: linear-gradient(145deg, #153448 0%, #0f1c29 100%); border-color: rgba(52, 243, 254, 0.28); }
     .hl-card.card-ach { background: linear-gradient(145deg, #2a2142 0%, #131624 100%); border-color: rgba(136, 132, 216, 0.32); }
     .hl-card.card-streak { background: linear-gradient(145deg, #3b242c 0%, #17141d 100%); border-color: rgba(214, 112, 112, 0.32); }
-    .hl-card-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.38; pointer-events: none; }
-    .hl-card-grad { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12, 17, 26, 0.35) 0%, rgba(12, 17, 26, 0.92) 100%); pointer-events: none; }
+    .hl-card-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.42; pointer-events: none; }
+    .hl-card-grad { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12, 17, 26, 0.3) 0%, rgba(12, 17, 26, 0.92) 100%); pointer-events: none; }
     .hl-inner { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
     .hl-big { font-size: 2.35rem; font-weight: 900; line-height: 1; color: #fff; }
     .hl-label { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--cyan); margin-top: 4px; }
@@ -207,7 +204,7 @@
     .hl-subrow { display: flex; gap: 16px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
     .hl-subitem strong { display: block; font-size: 1.15rem; font-weight: 800; color: #fff; }
     .hl-subitem span { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
-    .hl-game-title { font-size: 1.1rem; font-weight: 800; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
+    .hl-game-title { font-size: 1.12rem; font-weight: 800; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85); }
 
     .poster-body { padding: 32px 36px 36px; display: flex; flex-direction: column; gap: 30px; }
     .sec-header { margin-bottom: 16px; }
@@ -242,7 +239,7 @@
 
     .spotlight-list { display: flex; flex-direction: column; gap: 18px; }
     .spot-card { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); background: var(--surface); padding: 20px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: center; }
-    .spot-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.16; pointer-events: none; }
+    .spot-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.18; pointer-events: none; }
     .spot-left, .spot-right { position: relative; z-index: 2; }
     .spot-top-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
     .rank-tag { background: var(--gold); color: #111; font-size: 0.72rem; font-weight: 900; padding: 2px 8px; border-radius: 4px; }
@@ -289,7 +286,7 @@
 
   <div class="search-bar">
     <div class="input-group">
-      <input type="text" id="userInput" placeholder="Tu usuario de Steam, URL de perfil, SteamID64 o Código de Amigo..." onkeydown="if(event.key==='Enter') loadUserReplay()" />
+      <input type="text" id="userInput" value="Gabo459" placeholder="Usuario de Steam, URL de perfil, SteamID64 o Código de Amigo..." onkeydown="if(event.key==='Enter') loadUserReplay()" />
       <select id="yearSelect">
         <option value="2026" selected>2026</option>
         <option value="2025">2025</option>
@@ -298,19 +295,19 @@
         <option value="2022">2022</option>
       </select>
       <button id="btnSearch" onclick="loadUserReplay()">Generar Resumen</button>
-      <label for="dataFile" class="btn-file btn-sec" title="Sube un archivo .html guardado con Ctrl+S desde tu Steam Replay o un .json">Subir HTML / JSON</label>
+      <label for="dataFile" class="btn-file btn-sec">Subir HTML / JSON</label>
       <input type="file" id="dataFile" accept=".html,.htm,.txt,.json" onchange="handleFileUpload(event)" />
     </div>
-    <button class="btn-sec" onclick="copyShareLink()" title="Copiar enlace directo a este resumen">🔗 Compartir</button>
+    <button class="btn-sec" onclick="copyShareLink()">🔗 Compartir</button>
     <button class="btn-png" onclick="downloadPoster()">⬇ PNG</button>
   </div>
 
   <div class="helper-banner">
-    <span><strong>1.</strong> Asegúrate de poner tu Resumen en <strong>«Pública»</strong> desde <a href="https://store.steampowered.com/replay" target="_blank" rel="noopener">store.steampowered.com/replay ↗</a> (botón Compartir).</span>
-    <span><strong>2.</strong> ¿Lo tienes en Privado? Abre tu Replay en Steam, presiona <strong>Ctrl + S</strong> (HTML) y súbelo con <strong>Subir HTML / JSON</strong>.</span>
+    <span><strong>1.</strong> Pon tu Resumen en <strong>«Pública»</strong> desde <a href="https://store.steampowered.com/replay" target="_blank" rel="noopener">store.steampowered.com/replay ↗</a> (botón Compartir).</span>
+    <span><strong>2.</strong> Si está en Privado, guarda tu Replay con <strong>Ctrl + S</strong> (HTML) y súbelo con <strong>Subir HTML / JSON</strong>.</span>
   </div>
 
-  <div class="status-msg" id="statusMsg">Ingresa cualquier usuario, URL de perfil, SteamID64 o Código de Amigo para generar su Resumen.</div>
+  <div class="status-msg" id="statusMsg">Listo para consultar cualquier perfil de Steam.</div>
 
   <div id="poster">
     <div class="replay-hero">
@@ -325,8 +322,8 @@
                  crossorigin="anonymous" alt="Avatar">
             <div>
               <div class="replay-kicker" id="yearBadge">RESUMEN DEL AÑO 2026 EN STEAM</div>
-              <h1>DE <span id="displayName">Tu Perfil de Steam</span></h1>
-              <div class="hero-subline" id="steamIdSub">Escribe tu usuario arriba o sube tu archivo HTML/JSON</div>
+              <h1>DE <span id="displayName">Gabo459</span></h1>
+              <div class="hero-subline" id="steamIdSub">SteamID: 76561198088995406</div>
             </div>
           </div>
 
@@ -339,7 +336,7 @@
         </div>
 
         <div class="intro-headline" id="introHeadline">
-          Consulta las estadísticas del año de cualquier jugador de Steam.
+          Cargando estadísticas del año...
         </div>
 
         <div class="highlights-grid" id="highlightsGrid"></div>
@@ -416,16 +413,19 @@
     function getAssetUrl(appid, appAssets, type = "hero") {
       const entry = appAssets?.[appid];
       if (entry && entry[type]) return entry[type];
-      if (type === "hero") {
-        return `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/library_hero.jpg`;
-      }
-      return `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`;
+      return type === "hero"
+        ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/library_hero.jpg`
+        : `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`;
     }
 
+    // Lee métricas aceptando tanto números como strings numéricos ("12345") de Steam Protobuf JSON
     function findMetric(obj, keys, fallback = 0) {
       if (!obj || typeof obj !== "object") return fallback;
       for (const k of keys) {
-        if (typeof obj[k] === "number" && !Number.isNaN(obj[k])) return obj[k];
+        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "") {
+          const num = Number(obj[k]);
+          if (!Number.isNaN(num)) return num;
+        }
       }
       for (const val of Object.values(obj)) {
         if (val && typeof val === "object" && !Array.isArray(val)) {
@@ -439,24 +439,60 @@
     function extractRawTime(item) {
       const s = item?.stats || item || {};
       const candidates = [
-        s.relative_playtime, s.playtime_percent, s.percent_of_playtime,
-        s.playtime_ratio, s.total_playtime_seconds, s.playtime_seconds,
-        s.time_played, s.total_playtime, s.playtime
+        s.relative_playtime,
+        s.playtime_percent,
+        s.percent_of_playtime,
+        s.playtime_ratio,
+        s.total_playtime_seconds,
+        s.playtime_seconds,
+        s.time_played,
+        s.total_playtime,
+        s.playtime,
+        item?.total_playtime_seconds,
+        item?.playtime_seconds,
+        item?.relative_playtime
       ];
       for (const v of candidates) {
-        if (typeof v === "number" && v > 0) return v;
+        const num = Number(v);
+        if (!Number.isNaN(num) && num > 0) return num;
       }
       return 0;
     }
 
+    function sortGamesByPlaytimeDesc(gamesList) {
+      return [...(gamesList || [])].sort((a, b) => {
+        const diff = extractRawTime(b) - extractRawTime(a);
+        if (diff !== 0) return diff;
+        const sesA = findMetric(a, ["total_sessions", "sessions"], 0);
+        const sesB = findMetric(b, ["total_sessions", "sessions"], 0);
+        return sesB - sesA;
+      });
+    }
+
+    // Devuelve objetos { pct: number (0-100), label: string ("28%" o "<1%") }
     function computePercentages(gamesList, globalTotalTime = 0) {
       const raws = gamesList.map(extractRawTime);
       const maxVal = Math.max(...raws, 0);
-      if (maxVal > 0 && maxVal <= 1.0) return raws.map(v => Math.round(v * 100));
-      if (maxVal > 1.0 && maxVal <= 100 && raws.reduce((a, b) => a + b, 0) <= 105) return raws.map(v => Math.round(v));
+
+      const formatPct = (exact) => {
+        if (exact <= 0) return { pct: 0, label: "0%" };
+        if (exact < 1) return { pct: 1, label: "<1%" };
+        const rounded = Math.round(exact);
+        return { pct: rounded, label: `${rounded}%` };
+      };
+
+      // Caso 1: Fracción decimal (0.28 -> 28%)
+      if (maxVal > 0 && maxVal <= 1.0) {
+        return raws.map(v => formatPct(v * 100));
+      }
+      // Caso 2: Porcentaje directo (28 -> 28%)
+      if (maxVal > 1.0 && maxVal <= 100 && raws.reduce((a, b) => a + b, 0) <= 105) {
+        return raws.map(v => formatPct(v));
+      }
+      // Caso 3: Segundos totales -> dividir entre el total global o suma total
       const sumList = raws.reduce((a, b) => a + b, 0);
-      const denominator = globalTotalTime > sumList ? globalTotalTime : (sumList || 1);
-      return raws.map(v => Math.round((v / denominator) * 100));
+      const denominator = Math.max(Number(globalTotalTime) || 0, sumList, 1);
+      return raws.map(v => formatPct((v / denominator) * 100));
     }
 
     function setMonthView(mode) {
@@ -495,7 +531,6 @@
         return;
       }
 
-      // Actualizar URL sin recargar para facilitar compartir
       const nextUrl = new URL(window.location.href);
       nextUrl.searchParams.set("user", user);
       nextUrl.searchParams.set("year", year);
@@ -503,7 +538,7 @@
 
       btn.disabled = true;
       status.className = "status-msg";
-      status.textContent = `Buscando Resumen ${year} de "${user}" en Steam...`;
+      status.textContent = `Consultando Resumen ${year} de "${user}" en Steam...`;
 
       try {
         const res = await fetch(`${WORKER_ENDPOINT}?user=${encodeURIComponent(user)}&year=${year}`);
@@ -517,13 +552,12 @@
         status.textContent = `Resumen ${year} de ${data.profile?.personaname || data.steamId} cargado correctamente.`;
       } catch (err) {
         status.className = "status-msg error";
-        status.innerHTML = `${err.message}`;
+        status.textContent = err.message;
       } finally {
         btn.disabled = false;
       }
     }
 
-    /* ================= PARSER LOCAL PARA ARCHIVOS HTML GUARDADOS O JSON ================= */
     function handleFileUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -545,11 +579,10 @@
             };
             renderDashboard(formatted);
           } else {
-            const parsedHtml = parseSavedSteamReplayHtml(text);
-            renderDashboard(parsedHtml);
+            renderDashboard(parseSavedSteamReplayHtml(text));
           }
           status.className = "status-msg";
-          status.textContent = `Archivo "${file.name}" procesado localmente.`;
+          status.textContent = `Archivo "${file.name}" procesado correctamente.`;
         } catch (err) {
           status.className = "status-msg error";
           status.textContent = `No se pudo leer el archivo: ${err.message}`;
@@ -560,8 +593,6 @@
 
     function parseSavedSteamReplayHtml(htmlText) {
       const doc = new DOMParser().parseFromString(htmlText, "text/html");
-
-      // 1. Si el HTML aún conserva #valve-ssr-data, extraerlo directo
       const ssrScript = doc.getElementById("valve-ssr-data");
       if (ssrScript && ssrScript.textContent) {
         const ssrJson = JSON.parse(ssrScript.textContent);
@@ -591,107 +622,22 @@
           };
         }
       }
-
-      // 2. Fallback: Extraer desde el DOM renderizado (cuando se guarda desde navegador tras ejecutar JS)
-      const titleText = doc.title || "";
-      const nameMatch = titleText.match(/STEAM DE\s+(.+)$/i);
-      const personaname = nameMatch ? nameMatch[1].trim() : "Jugador Steam";
-      const yearMatch = titleText.match(/20\d{2}/);
-      const year = yearMatch ? yearMatch[0] : document.getElementById("yearSelect").value;
-
-      const avatarEl = doc.querySelector('img[src*="avatars."][src*="_full.jpg"]');
-      const avatarfull = avatarEl ? avatarEl.getAttribute("src") : "";
-
-      const appNames = {};
-      const appAssets = {};
-      doc.querySelectorAll('a[href*="/app/"]').forEach(a => {
-        const m = a.getAttribute("href").match(/\/app\/(\d+)/);
-        if (m) {
-          const id = Number(m[1]);
-          const txt = a.textContent.trim();
-          if (txt && !txt.toLowerCase().includes("ver página") && !appNames[id]) {
-            appNames[id] = txt;
-          }
-        }
-      });
-
-      doc.querySelectorAll('img[src*="/steam/apps/"]').forEach(img => {
-        const src = img.getAttribute("src");
-        const m = src.match(/\/steam\/apps\/(\d+)\//);
-        if (m) {
-          const id = Number(m[1]);
-          appAssets[id] = appAssets[id] || {};
-          if (src.includes("library_hero")) appAssets[id].hero = src;
-          if (src.includes("header") || src.includes("capsule")) appAssets[id].header = src;
-        }
-      });
-
-      const bodyLines = doc.body.innerText.split("\n").map(s => s.trim()).filter(Boolean);
-      const findNumberBefore = (label) => {
-        const idx = bodyLines.findIndex(l => l.toLowerCase() === label.toLowerCase());
-        if (idx > 0) {
-          const num = parseInt(bodyLines[idx - 1].replace(/[^\d]/g, ""), 10);
-          return Number.isNaN(num) ? 0 : num;
-        }
-        return 0;
-      };
-
-      const gamesPlayed = findNumberBefore("juegos");
-      const newGames = findNumberBefore("nuevos");
-      const demosPlayed = findNumberBefore("demos");
-      const playtestsPlayed = findNumberBefore("prueba de juego");
-      const achievements = findNumberBefore("logros desbloqueados");
-      const rareAch = findNumberBefore("logros raros");
-      const setsCompleted = findNumberBefore("Sets completados");
-
-      let longestStreak = 0;
-      const streakLine = bodyLines.find(l => /^\d+\s*días$/i.test(l));
-      if (streakLine) longestStreak = parseInt(streakLine, 10) || 0;
-
-      // Extraer juegos destacados desde enlaces de tienda
-      const gameSummary = [];
-      Object.keys(appNames).slice(0, 10).forEach((idStr, i) => {
-        gameSummary.push({
-          appid: Number(idStr),
-          relative_playtime: Math.max(0.02, 0.25 - i * 0.04),
-          sessions: 0,
-          longest_consecutive_days: 0,
-          achievements_unlocked: 0
-        });
-      });
-
-      return {
-        steamId: "Importado desde HTML",
-        year,
-        profile: { personaname, avatarfull },
-        appNames,
-        appAssets,
-        stats: {
-          playtime_stats: {
-            total_stats: {
-              games_played: gamesPlayed || Object.keys(appNames).length,
-              new_games_played: newGames,
-              demos_played: demosPlayed,
-              playtests_played: playtestsPlayed,
-              achievements_unlocked: achievements,
-              rare_achievements_unlocked: rareAch,
-              achievement_sets_completed: setsCompleted,
-              longest_consecutive_days: longestStreak,
-              longest_consecutive_days_games: 0
-            },
-            game_summary: gameSummary,
-            months: []
-          }
-        }
-      };
+      throw new Error("El archivo HTML no contiene datos SSR embebidos.");
     }
 
     function renderDashboard(data) {
       const { steamId, year, profile, stats, appNames = {}, appAssets = {}, tagNames = {}, previousYearStats, communityStats } = data;
       const pt = stats.playtime_stats || stats;
       const totals = pt.total_stats || {};
-      const gameSummary = pt.game_summary || [];
-      const monthsData = pt.months || [];
+
+      // ORDENAR TODOS LOS JUEGOS DEL AÑO DE MAYOR A MENOR TIEMPO DE JUEGO
+      const sortedGames = sortGamesByPlaytimeDesc(pt.game_summary || []);
+
+      // Normalizar meses (pueden venir como array de 12 elementos o como objeto indexado)
+      const rawMonths = Array.isArray(pt.months)
+        ? pt.months
+        : MONTH_NAMES.map((_, i) => pt.months?.[i] || pt.months?.[i + 1] || {});
+
       const userName = profile?.personaname || steamId;
 
       document.getElementById("yearBadge").textContent = `RESUMEN DEL AÑO ${year} EN STEAM`;
@@ -715,10 +661,10 @@
       document.getElementById("spotlightTitle").textContent = `Veamos en detalle a qué juegos jugó más ${userName}...`;
       document.getElementById("monthsTitle").textContent = `Mira a qué juegos jugó ${userName} este año`;
 
-      // Mosaico hero usando rutas con hash si existen
+      // Mosaico con los juegos MÁS jugados del año
       const mosaicIds = Array.from(new Set([
-        ...gameSummary.map(g => g.appid),
-        ...monthsData.flatMap(m => (m.game_summary || []).map(g => g.appid))
+        ...sortedGames.map(g => g.appid),
+        ...rawMonths.flatMap(m => sortGamesByPlaytimeDesc(m?.game_summary || []).map(g => g.appid))
       ])).slice(0, 12);
       while (mosaicIds.length > 0 && mosaicIds.length < 12) {
         mosaicIds.push(...mosaicIds.slice(0, 12 - mosaicIds.length));
@@ -729,24 +675,25 @@
         return `<img src="${hero}" crossorigin="anonymous" alt="" onerror="this.onerror=null;this.src='${header}'">`;
       }).join("");
 
-      const uniqueApps = new Set(gameSummary.map(g => g.appid));
-      monthsData.forEach(m => (m.game_summary || []).forEach(g => uniqueApps.add(g.appid)));
+      const uniqueApps = new Set(sortedGames.map(g => g.appid));
+      rawMonths.forEach(m => (m?.game_summary || []).forEach(g => uniqueApps.add(g.appid)));
 
       const gamesPlayed = findMetric(stats, ["total_games_played", "num_games_played", "games_played"], uniqueApps.size);
       const newGames = findMetric(stats, ["new_games_played", "total_new_games_played", "num_new_games"],
-        gameSummary.filter(g => (g.stats || g).played_for_first_time || (g.stats || g).new_this_year).length
+        sortedGames.filter(g => (g.stats || g).played_for_first_time || (g.stats || g).new_this_year).length
       );
       const demosPlayed = findMetric(stats, ["demos_played", "num_demos_played"], 0);
       const playtestsPlayed = findMetric(stats, ["playtests_played", "num_playtests_played"], 0);
 
       let achievements = findMetric(stats, ["total_achievements", "achievements_unlocked", "num_achievements"], 0);
-      if (!achievements && gameSummary.length) {
-        achievements = gameSummary.reduce((acc, g) => acc + findMetric(g, ["achievements_unlocked", "total_achievements", "achievements"], 0), 0);
+      if (!achievements && sortedGames.length) {
+        achievements = sortedGames.reduce((acc, g) => acc + findMetric(g, ["achievements_unlocked", "total_achievements", "achievements"], 0), 0);
       }
       const rareAchievements = findMetric(stats, ["total_rare_achievements", "rare_achievements_unlocked", "rare_achievements"], 0);
       const setsCompleted = findMetric(stats, ["achievement_sets_completed", "completed_games", "perfect_games"], 0);
       const longestStreak = findMetric(stats, ["longest_consecutive_days", "longest_streak_days", "longest_streak"], 0);
       const streakGames = findMetric(stats, ["longest_consecutive_days_games", "games_in_streak", "streak_games"], 0);
+      const totalSessions = findMetric(stats, ["total_sessions", "num_sessions"], 0);
 
       const prevGames = findMetric(previousYearStats, ["games_played", "total_games_played"], 0);
       const prevAch = findMetric(previousYearStats, ["achievements_unlocked", "total_achievements"], 0);
@@ -757,14 +704,15 @@
         : "";
 
       const globalTotalSeconds = findMetric(totals, ["total_playtime_seconds", "total_playtime", "playtime_seconds"], 0);
-      const allPcts = computePercentages(gameSummary, globalTotalSeconds);
-      const top3 = gameSummary.slice(0, 3);
+      const allPcts = computePercentages(sortedGames, globalTotalSeconds);
+      const top3 = sortedGames.slice(0, 3);
 
       const top3CardsHtml = top3.map((g, idx) => {
         const gs = g.stats || g;
         const gName = appNames[g.appid] || g.name || `AppID ${g.appid}`;
-        const pct = allPcts[idx] ?? 0;
+        const pctLabel = allPcts[idx]?.label || "0%";
         const sessions = findMetric(gs, ["total_sessions", "sessions"], 0);
+        const streak = findMetric(gs, ["longest_consecutive_days", "longest_streak"], 0);
         const heroImg = getAssetUrl(g.appid, appAssets, "hero");
         const fallbackImg = getAssetUrl(g.appid, appAssets, "header");
 
@@ -776,8 +724,9 @@
               <div style="font-size:0.72rem; font-weight:800; color:var(--gold); letter-spacing:0.8px;">TOP #${idx + 1} DEL AÑO</div>
               <div class="hl-game-title">${gName}</div>
               <div class="hl-subrow">
-                <div class="hl-subitem"><strong>${pct}%</strong><span>del tiempo</span></div>
+                <div class="hl-subitem"><strong>${pctLabel}</strong><span>del tiempo</span></div>
                 <div class="hl-subitem"><strong>${Number(sessions).toLocaleString()}</strong><span>sesiones</span></div>
+                <div class="hl-subitem"><strong>${streak}d</strong><span>racha</span></div>
               </div>
             </div>
           </div>
@@ -823,6 +772,7 @@
             </div>
             <div class="hl-subrow">
               <div class="hl-subitem"><strong>${Number(streakGames).toLocaleString()}</strong><span>juegos en racha</span></div>
+              <div class="hl-subitem"><strong>${Number(totalSessions).toLocaleString()}</strong><span>sesiones</span></div>
             </div>
           </div>
         </div>
@@ -860,7 +810,7 @@
         `;
       }).join("");
 
-      const newRelRaw = findMetric(stats, ["new_releases_playtime_ratio", "current_year_releases_playtime_ratio"], 0.05);
+      const newRelRaw = findMetric(stats, ["new_releases_playtime_ratio", "current_year_releases_playtime_ratio"], 0);
       const recRelRaw = findMetric(stats, ["recent_releases_playtime_ratio", "recent_games_playtime_ratio"], 0);
       const oldRelRaw = findMetric(stats, ["classic_releases_playtime_ratio", "classic_games_playtime_ratio"], 0);
 
@@ -891,7 +841,7 @@
       const rawTags = pt.tag_stats || pt.category_breakdown || stats.tag_breakdown || [];
       const radarItems = (Array.isArray(rawTags) ? rawTags : []).slice(0, 6).map((t, i) => ({
         label: t.name || tagNames[t.tagid] || t.tag_name || `Género ${i + 1}`,
-        val: typeof t.relative_playtime === "number" ? t.relative_playtime : (typeof t.score === "number" ? t.score : 0.2)
+        val: Number(t.relative_playtime || t.score || 0.2)
       }));
       document.getElementById("radarChartBox").innerHTML = buildRadarSvg(radarItems);
 
@@ -915,11 +865,21 @@
         </div>
       `).join("");
 
-      const top5 = gameSummary.slice(0, 5);
+      // Precalcular meses ordenados y sus porcentajes reales
+      const processedMonths = MONTH_NAMES.map((mName, idx) => {
+        const mObj = rawMonths[idx] || {};
+        const sortedMonthGames = sortGamesByPlaytimeDesc(mObj.game_summary || []);
+        const monthTotalSec = findMetric(mObj, ["total_playtime_seconds", "total_playtime", "playtime_seconds"], 0);
+        const monthPcts = computePercentages(sortedMonthGames, monthTotalSec);
+        return { mName, sortedMonthGames, monthPcts };
+      });
+
+      // Top 5 Juegos en Detalle (ya ordenados por tiempo de juego real)
+      const top5 = sortedGames.slice(0, 5);
       document.getElementById("spotlightList").innerHTML = top5.map((g, idx) => {
         const gs = g.stats || g;
         const name = appNames[g.appid] || g.name || `AppID ${g.appid}`;
-        const pct = allPcts[idx] ?? 0;
+        const pctLabel = allPcts[idx]?.label || "0%";
         const sessions = findMetric(gs, ["total_sessions", "sessions"], 0);
         const streak = findMetric(gs, ["longest_consecutive_days", "longest_streak"], 0);
         const gAch = findMetric(gs, ["achievements_unlocked", "total_achievements"], 0);
@@ -928,13 +888,9 @@
         const heroImg = getAssetUrl(g.appid, appAssets, "hero");
         const headerImg = getAssetUrl(g.appid, appAssets, "header");
 
-        const monthlySeries = MONTH_NAMES.map((_, mIdx) => {
-          const mObj = monthsData[mIdx] || {};
-          const found = (mObj.game_summary || []).find(mg => Number(mg.appid) === Number(g.appid));
-          if (!found) return 0;
-          const mPcts = computePercentages(mObj.game_summary || [], 0);
-          const fIdx = (mObj.game_summary || []).findIndex(mg => Number(mg.appid) === Number(g.appid));
-          return fIdx >= 0 ? (mPcts[fIdx] || 1) : 0;
+        const monthlySeries = processedMonths.map(pm => {
+          const fIdx = pm.sortedMonthGames.findIndex(mg => Number(mg.appid) === Number(g.appid));
+          return fIdx >= 0 ? (pm.monthPcts[fIdx]?.pct || 0) : 0;
         });
 
         return `
@@ -951,7 +907,7 @@
                 <div class="spot-title">${name}</div>
               </div>
               <div class="spot-kpis">
-                <div class="spot-kpi"><strong>${pct}%</strong><span>del tiempo</span></div>
+                <div class="spot-kpi"><strong>${pctLabel}</strong><span>del tiempo</span></div>
                 <div class="spot-kpi"><strong>${Number(sessions).toLocaleString()}</strong><span>sesiones</span></div>
                 <div class="spot-kpi"><strong>${streak}d</strong><span>días seguidos</span></div>
                 <div class="spot-kpi"><strong>${gAch > 0 ? gAch : "-"}</strong><span>logros</span></div>
@@ -969,18 +925,15 @@
         `;
       }).join("");
 
-      document.getElementById("monthsGrid").innerHTML = MONTH_NAMES.map((mName, idx) => {
-        const mObj = monthsData[idx] || {};
-        const monthGamesAll = mObj.game_summary || [];
-        const monthTotalSec = findMetric(mObj, ["total_playtime_seconds", "total_playtime", "playtime_seconds"], 0);
-        const monthPcts = computePercentages(monthGamesAll, monthTotalSec);
-        const topMonthGames = monthGamesAll.slice(0, 5);
+      // Cuadrícula de los 12 meses (con juegos ordenados por tiempo de juego real)
+      document.getElementById("monthsGrid").innerHTML = processedMonths.map(({ mName, sortedMonthGames, monthPcts }) => {
+        const topMonthGames = sortedMonthGames.slice(0, 5);
 
         const listHtml = topMonthGames.length
           ? topMonthGames.map((mg, mIdx) => {
               const gName = appNames[mg.appid] || mg.name || `App ${mg.appid}`;
-              const gPct = Math.max(1, monthPcts[mIdx] ?? 0);
-              const isFirst = Boolean((mg.stats || mg).played_for_first_time);
+              const gPctLabel = monthPcts[mIdx]?.label || "0%";
+              const isFirst = Boolean((mg.stats || mg).played_for_first_time || (mg.stats || mg).new_this_year);
               const thumb = getAssetUrl(mg.appid, appAssets, "header");
               return `
                 <div class="mini-game">
@@ -989,7 +942,7 @@
                     <span class="mini-game-name" title="${gName}">${gName}</span>
                     ${isFirst ? `<span class="first-badge">Nuevo</span>` : ""}
                   </div>
-                  <strong>${gPct}%</strong>
+                  <strong>${gPctLabel}</strong>
                 </div>
               `;
             }).join("")
@@ -997,7 +950,7 @@
 
         return `
           <div class="month-box">
-            <h4><span>${mName}</span><span style="font-size:0.72rem; color:var(--muted)">${monthGamesAll.length} juegos</span></h4>
+            <h4><span>${mName}</span><span style="font-size:0.72rem; color:var(--muted)">${sortedMonthGames.length} juegos</span></h4>
             ${listHtml}
           </div>
         `;
@@ -1110,14 +1063,12 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
-      const urlUser = params.get("user");
-      const urlYear = params.get("year");
+      const urlUser = params.get("user") || "Gabo459";
+      const urlYear = params.get("year") || "2026";
 
-      if (urlYear) document.getElementById("yearSelect").value = urlYear;
-      if (urlUser) {
-        document.getElementById("userInput").value = urlUser;
-        loadUserReplay();
-      }
+      document.getElementById("userInput").value = urlUser;
+      document.getElementById("yearSelect").value = urlYear;
+      loadUserReplay();
     });
   </script>
 </body>
