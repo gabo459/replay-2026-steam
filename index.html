@@ -3,29 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Resumen de Steam 2026 — Gabo459</title>
+  <title>Generador de Resumen de Steam (Multi-Usuario)</title>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
-      --bg-dark: #090d14;
-      --surface: #121a26;
-      --surface-2: #182334;
-      --surface-3: #1e2c42;
+      --bg: #080c12;
+      --card: #111926;
+      --card-alt: #182334;
       --cyan: #66c0f4;
       --blue: #1a9fff;
       --green: #4ade80;
-      --purple: #a855f7;
       --gold: #fbbf24;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: rgba(102, 192, 244, 0.16);
+      --border: rgba(102, 192, 244, 0.18);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #17273d 0%, var(--bg-dark) 55%);
+      background: radial-gradient(circle at 50% 0%, #16263d 0%, var(--bg) 60%);
       color: var(--text);
       padding: 24px 16px 60px;
       display: flex;
@@ -34,55 +32,69 @@
       gap: 20px;
     }
 
-    /* Barra de herramientas */
-    .toolbar {
+    .search-bar {
       width: 100%;
-      max-width: 1040px;
-      background: rgba(18, 26, 38, 0.9);
+      max-width: 1020px;
+      background: rgba(17, 25, 38, 0.92);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 18px;
+      border-radius: 16px;
+      padding: 16px 20px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      justify-content: space-between;
       align-items: center;
-      position: sticky;
-      top: 12px;
-      z-index: 50;
+      justify-content: space-between;
     }
 
-    .toolbar-left, .toolbar-right {
+    .input-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+      gap: 10px;
+      flex: 1;
     }
 
-    button, .btn-file {
+    input, select {
+      background: #0b111a;
+      border: 1px solid #2a3b52;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input { flex: 1; min-width: 220px; }
+    select { width: 110px; cursor: pointer; }
+
+    button {
       background: linear-gradient(135deg, #1a9fff, #0284c7);
       color: #fff;
       border: none;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
       cursor: pointer;
       transition: 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
-    button:hover, .btn-file:hover { opacity: 0.9; transform: translateY(-1px); }
-    .btn-ghost { background: var(--surface-3); border: 1px solid var(--border); }
-    .btn-export { background: linear-gradient(135deg, #10b981, #059669); }
-    #jsonInput { display: none; }
+    button:hover { opacity: 0.92; transform: translateY(-1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-png { background: linear-gradient(135deg, #10b981, #059669); }
 
-    /* Contenedor Principal Exportable */
-    #poster-root {
+    .status-msg {
       width: 100%;
-      max-width: 1040px;
+      max-width: 1020px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--cyan);
+      min-height: 20px;
+    }
+    .status-msg.error { color: #f87171; }
+
+    /* Póster Exportable */
+    #poster {
+      width: 100%;
+      max-width: 1020px;
       background: linear-gradient(180deg, #101824 0%, #0b1018 100%);
       border: 1px solid rgba(102, 192, 244, 0.25);
       border-radius: 24px;
@@ -90,824 +102,373 @@
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
       display: flex;
       flex-direction: column;
-      gap: 32px;
+      gap: 28px;
     }
 
-    /* Encabezado */
-    .hero-header {
+    .header-box {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 24px;
+      padding-bottom: 22px;
     }
 
-    .tag-pill {
+    .user-identity {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .user-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      border: 2px solid var(--cyan);
+      object-fit: cover;
+      background: var(--card-alt);
+    }
+
+    .pill {
       display: inline-block;
-      background: rgba(74, 222, 128, 0.15);
-      color: var(--green);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 12px;
+      background: rgba(102, 192, 244, 0.15);
+      color: var(--cyan);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
       border-radius: 999px;
       letter-spacing: 1px;
       text-transform: uppercase;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
-    .hero-title {
-      font-size: 2.3rem;
+    .header-box h1 {
+      font-size: 2rem;
       font-weight: 900;
-      letter-spacing: -0.5px;
-      background: linear-gradient(90deg, #ffffff 20%, #66c0f4 100%);
+      background: linear-gradient(90deg, #fff, #66c0f4);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .hero-sub {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-top: 4px;
-    }
-
-    /* 3 Tarjetas Principales */
-    .kpi-grid {
+    .kpi-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
     }
 
-    .kpi-card {
-      background: linear-gradient(145deg, var(--surface-2), var(--surface));
+    .kpi {
+      background: var(--card-alt);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px 20px;
+      border-radius: 16px;
+      padding: 20px 16px;
       text-align: center;
-      position: relative;
-      overflow: hidden;
     }
 
-    .kpi-big {
-      font-size: 2.8rem;
-      font-weight: 900;
-      line-height: 1.05;
-      color: #fff;
-    }
-
-    .kpi-label {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--cyan);
-      margin-top: 4px;
-    }
-
-    .kpi-delta {
-      font-size: 0.8rem;
-      color: var(--green);
-      margin-top: 8px;
-      font-weight: 600;
-    }
-
-    .kpi-subgrid {
-      display: flex;
-      justify-content: space-around;
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255,255,255,0.07);
-    }
-
-    .kpi-subitem strong {
+    .kpi strong {
       display: block;
-      font-size: 1.25rem;
+      font-size: 2.1rem;
+      font-weight: 900;
       color: #fff;
     }
 
-    .kpi-subitem span {
-      font-size: 0.75rem;
-      color: var(--muted);
+    .kpi span {
+      font-size: 0.8rem;
+      color: var(--cyan);
+      text-transform: uppercase;
+      font-weight: 700;
     }
 
-    /* Secciones */
-    .section-box {
-      background: var(--surface);
+    .kpi small {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--green);
+    }
+
+    .block {
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 24px;
+      padding: 22px;
     }
 
-    .sec-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-    }
-
-    .sec-title {
-      font-size: 1.1rem;
+    .block-title {
+      font-size: 1rem;
       font-weight: 800;
+      color: var(--cyan);
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      color: var(--cyan);
+      margin-bottom: 16px;
     }
 
-    /* Grid 2 Columnas: Comparativa + Radar */
-    .two-col {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 20px;
-    }
-
-    .comp-item {
-      background: var(--surface-2);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-    }
-
-    .comp-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      margin-bottom: 8px;
-    }
-
-    .comp-bar-bg {
-      height: 8px;
-      background: #0b1018;
-      border-radius: 999px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .comp-bar-you {
-      height: 100%;
-      background: linear-gradient(90deg, var(--blue), var(--green));
-      border-radius: 999px;
-    }
-
-    /* En Cifras (Comunidad) */
-    .community-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 12px;
-    }
-
-    .comm-card {
-      background: var(--surface-2);
-      border: 1px solid rgba(255,255,255,0.05);
-      border-radius: 12px;
-      padding: 14px 10px;
-      text-align: center;
-    }
-
-    .comm-card strong {
-      display: block;
-      font-size: 1.5rem;
-      color: var(--cyan);
-      margin-bottom: 4px;
-    }
-
-    .comm-card span {
-      font-size: 0.75rem;
-      color: var(--muted);
-      line-height: 1.2;
-      display: block;
-    }
-
-    /* Top 3 Juegos Destacados */
-    .top3-grid {
+    .top-games {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 16px;
     }
 
-    .game-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+    .g-card {
+      background: var(--card-alt);
+      border: 1px solid rgba(255,255,255,0.06);
       border-radius: 14px;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
     }
 
-    .game-card img {
+    .g-card img {
       width: 100%;
-      height: 140px;
+      height: 135px;
       object-fit: cover;
-      background: #0b1018;
+      display: block;
     }
 
-    .game-card-body {
-      padding: 16px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
+    .g-body { padding: 14px; }
+    .g-body h3 { font-size: 1rem; margin-bottom: 10px; }
 
-    .game-card h3 {
-      font-size: 1.1rem;
-      margin-bottom: 4px;
-    }
-
-    .game-note {
-      font-size: 0.8rem;
-      color: var(--cyan);
-      margin-bottom: 14px;
-    }
-
-    .game-metrics {
+    .g-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--surface);
-      padding: 10px;
-      border-radius: 10px;
+      background: var(--card);
+      padding: 8px;
+      border-radius: 8px;
       text-align: center;
     }
 
-    .game-metrics strong {
-      display: block;
-      font-size: 1rem;
-      color: #fff;
-    }
+    .g-stats strong { display: block; font-size: 0.95rem; }
+    .g-stats span { font-size: 0.68rem; color: var(--muted); }
 
-    .game-metrics span {
-      font-size: 0.68rem;
-      color: var(--muted);
-    }
-
-    /* Conjuntos de logros completados */
-    .platinums-grid {
+    .months-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
     }
 
-    .plat-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--surface-2);
-      padding: 8px 12px;
-      border-radius: 10px;
+    .month-box {
+      background: var(--card-alt);
+      border-radius: 12px;
+      padding: 12px;
       border: 1px solid rgba(255,255,255,0.05);
     }
 
-    .plat-row img {
-      width: 86px;
-      height: 40px;
-      object-fit: cover;
-      border-radius: 6px;
-    }
-
-    .plat-info strong {
-      display: block;
+    .month-box h4 {
       font-size: 0.88rem;
-    }
-
-    .plat-info span {
-      font-size: 0.74rem;
       color: var(--cyan);
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding-bottom: 4px;
     }
 
-    /* Cronología Mensual */
-    .months-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-
-    .m-tab {
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .m-tab.active {
-      background: var(--blue);
-      color: #fff;
-      border-color: var(--cyan);
-    }
-
-    .month-games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 12px;
-    }
-
-    .m-game-card {
-      background: var(--surface-2);
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.06);
-      position: relative;
-    }
-
-    .m-game-card img {
-      width: 100%;
-      height: 76px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .new-badge {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      background: rgba(16, 185, 129, 0.92);
-      color: #052e16;
-      font-size: 0.62rem;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
-      text-transform: uppercase;
-    }
-
-    .m-game-meta {
-      padding: 8px 10px;
+    .mini-game {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      font-size: 0.78rem;
+      padding: 4px 0;
+      gap: 8px;
     }
 
-    .m-game-meta span {
-      font-size: 0.78rem;
-      font-weight: 600;
+    .mini-game span {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .m-game-meta strong {
-      font-size: 0.8rem;
-      color: var(--cyan);
-    }
+    .mini-game strong { color: var(--green); }
 
-    @media (max-width: 820px) {
-      .kpi-grid, .two-col, .top3-grid { grid-template-columns: 1fr; }
-      .community-grid { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 800px) {
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+      .top-games { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <div class="toolbar">
-    <div class="toolbar-left">
-      <button class="btn-ghost" onclick="loadGabo2026()">Cargar Datos 2026 (Gabo459)</button>
-      <label for="jsonInput" class="btn-file btn-ghost">Importar JSON de Steam</label>
-      <input type="file" id="jsonInput" accept=".json" onchange="importJson(event)" />
+  <div class="search-bar">
+    <div class="input-group">
+      <input type="text" id="userInput" value="Gabo459" placeholder="SteamID64, nombre personalizado (ej. Gabo459) o URL..." />
+      <select id="yearSelect">
+        <option value="2026" selected>2026</option>
+        <option value="2025">2025</option>
+        <option value="2024">2024</option>
+        <option value="2023">2023</option>
+        <option value="2022">2022</option>
+      </select>
+      <button id="btnSearch" onclick="loadUserReplay()">Generar Resumen</button>
     </div>
-    <div class="toolbar-right">
-      <button class="btn-export" onclick="exportImage('poster-root', 'Steam_Replay_2026_Gabo459.png')">⬇ Descargar Resumen Completo (PNG)</button>
-    </div>
+    <button class="btn-png" onclick="downloadPoster()">⬇ Descargar PNG</button>
   </div>
 
-  <div id="poster-root">
-    <!-- HEADER -->
-    <div class="hero-header">
-      <div>
-        <span class="tag-pill">STEAM YEAR IN REVIEW • PÚBLICO</span>
-        <h1 class="hero-title" id="userNameTitle">RESUMEN DE STEAM 2026 — Gabo459</h1>
-        <p class="hero-sub">Del 1 de enero al 14 de diciembre de 2026 • SteamID 76561198088995406</p>
+  <div class="status-msg" id="statusMsg">Ingresa cualquier usuario de Steam y el año que deseas consultar.</div>
+
+  <div id="poster">
+    <div class="header-box">
+      <div class="user-identity">
+        <img id="avatarImg" class="user-avatar" src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg" crossorigin="anonymous" alt="Avatar">
+        <div>
+          <span class="pill" id="yearBadge">STEAM REPLAY 2026</span>
+          <h1 id="displayName">Gabo459</h1>
+          <div style="font-size:0.82rem; color:var(--muted)" id="steamIdSub">SteamID: 76561198088995406</div>
+        </div>
       </div>
-      <div style="text-align:right">
-        <div style="font-size:0.85rem; color:var(--cyan); font-weight:700;">¡Año récord en logros y títulos!</div>
-        <div style="font-size:0.8rem; color:var(--muted);">+158 juegos y +1,734 logros vs 2025</div>
+      <div style="text-align:right; font-size:0.82rem; color:var(--muted)">
+        <div>Resumen Anual de Actividad</div>
+        <div style="color:var(--cyan); font-weight:700;">store.steampowered.com/replay</div>
       </div>
     </div>
 
-    <!-- 3 TARJETAS PRINCIPALES -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-big" id="kpiGames">480</div>
-        <div class="kpi-label">juegos jugados</div>
-        <div class="kpi-delta">▲ 158 juegos más que el año pasado</div>
-        <div class="kpi-subgrid">
-          <div class="kpi-subitem"><strong id="kpiNewGames">313</strong><span>nuevos</span></div>
-          <div class="kpi-subitem"><strong id="kpiDemos">3</strong><span>demos</span></div>
-        </div>
+    <div class="kpi-row">
+      <div class="kpi">
+        <strong id="kGames">--</strong>
+        <span>Juegos Jugados</span>
+        <small id="kNewGames">-- nuevos</small>
       </div>
-
-      <div class="kpi-card">
-        <div class="kpi-big" id="kpiAchievements">2,278</div>
-        <div class="kpi-label">logros desbloqueados</div>
-        <div class="kpi-delta">▲ 1,734 logros más que el año pasado</div>
-        <div class="kpi-subgrid">
-          <div class="kpi-subitem"><strong id="kpiRare">830</strong><span>logros raros</span></div>
-          <div class="kpi-subitem"><strong id="kpiSets">58</strong><span>conjuntos 100%</span></div>
-        </div>
+      <div class="kpi">
+        <strong id="kAchievements">--</strong>
+        <span>Logros Desbloqueados</span>
+        <small id="kRare">-- raros</small>
       </div>
-
-      <div class="kpi-card">
-        <div class="kpi-big" id="kpiStreak">94 días</div>
-        <div class="kpi-label">racha más larga</div>
-        <div class="kpi-delta">Del vie, 11 sep al lun, 14 dic (▲ +69 días)</div>
-        <div class="kpi-subgrid">
-          <div class="kpi-subitem"><strong id="kpiStreakGames">145</strong><span>juegos en racha</span></div>
-          <div class="kpi-subitem"><strong>26%</strong><span>top juego (Dota 2)</span></div>
-        </div>
+      <div class="kpi">
+        <strong id="kStreak">--</strong>
+        <span>Racha Máxima (Días)</span>
+        <small id="kStreakGames">-- juegos</small>
+      </div>
+      <div class="kpi">
+        <strong id="kSessions">--</strong>
+        <span>Sesiones Totales</span>
+        <small id="kNewRelease">--% lanzamientos del año</small>
       </div>
     </div>
 
-    <!-- COMPARATIVA COMUNIDAD + RADAR DE GÉNEROS -->
-    <div class="two-col">
-      <div class="section-box">
-        <div class="sec-head">
-          <h2 class="sec-title">Análisis Comparativo vs. Comunidad</h2>
-        </div>
-
-        <div class="comp-item">
-          <div class="comp-row">
-            <span>Logros desbloqueados: <strong>2,278</strong></span>
-            <span style="color:var(--muted)">Mediana Steam: 10</span>
-          </div>
-          <div class="comp-bar-bg"><div class="comp-bar-you" style="width:98%"></div></div>
-        </div>
-
-        <div class="comp-item">
-          <div class="comp-row">
-            <span>Juegos jugados: <strong>480</strong></span>
-            <span style="color:var(--muted)">Mediana Steam: 4</span>
-          </div>
-          <div class="comp-bar-bg"><div class="comp-bar-you" style="width:96%"></div></div>
-        </div>
-
-        <div class="comp-item">
-          <div class="comp-row">
-            <span>Racha más larga: <strong>94 días</strong></span>
-            <span style="color:var(--muted)">Mediana Steam: 6 días</span>
-          </div>
-          <div class="comp-bar-bg"><div class="comp-bar-you" style="width:92%"></div></div>
-        </div>
-
-        <div class="comp-item" style="margin-bottom:0">
-          <div class="comp-row">
-            <span>Tiempo en lanzamientos 2026: <strong>3%</strong></span>
-            <span style="color:var(--muted)">Promedio Steam: 10%</span>
-          </div>
-          <div class="comp-bar-bg"><div class="comp-bar-you" style="width:30%; background:var(--cyan)"></div></div>
-        </div>
-      </div>
-
-      <div class="section-box" style="display:flex; flex-direction:column; align-items:center;">
-        <div class="sec-head" style="width:100%">
-          <h2 class="sec-title">Eres lo que juegas (Géneros)</h2>
-        </div>
-        <canvas id="radarCanvas" width="360" height="250"></canvas>
-      </div>
+    <div class="block">
+      <div class="block-title">Top 3 Juegos Más Jugados</div>
+      <div class="top-games" id="topGamesGrid"></div>
     </div>
 
-    <!-- EN CIFRAS (ACTIVIDAD DE COMUNIDAD) -->
-    <div class="section-box">
-      <div class="sec-head">
-        <h2 class="sec-title">En Cifras • Actividad Social y Workshop</h2>
-      </div>
-      <div class="community-grid">
-        <div class="comm-card"><strong>97</strong><span>Suscripciones Workshop</span></div>
-        <div class="comm-card"><strong>37</strong><span>Juegos regalados</span></div>
-        <div class="comm-card"><strong>19</strong><span>Insignias obtenidas</span></div>
-        <div class="comm-card"><strong>4</strong><span>Nuevos amigos</span></div>
-        <div class="comm-card"><strong>1</strong><span>Captura compartida</span></div>
-        <div class="comm-card"><strong>1</strong><span>Reseña escrita</span></div>
-      </div>
-    </div>
-
-    <!-- TOP 3 JUEGOS MÁS JUGADOS -->
-    <div class="section-box">
-      <div class="sec-head">
-        <h2 class="sec-title">Podio de Juegos Más Jugados</h2>
-      </div>
-      <div class="top3-grid" id="top3Container"></div>
-    </div>
-
-    <!-- CONJUNTOS DE LOGROS COMPLETADOS -->
-    <div class="section-box">
-      <div class="sec-head">
-        <h2 class="sec-title">Conjuntos de Logros Completados (58 en total)</h2>
-        <span style="font-size:0.8rem; color:var(--muted)">Destacados del año</span>
-      </div>
-      <div class="platinums-grid" id="platinumsContainer"></div>
-    </div>
-
-    <!-- CRONOLOGÍA MENSUAL -->
-    <div class="section-box">
-      <div class="sec-head">
-        <h2 class="sec-title">Cronología Mes a Mes (2026)</h2>
-        <span style="font-size:0.8rem; color:var(--muted)">Porcentaje de tiempo mensual</span>
-      </div>
-      <div class="months-tabs" id="monthsTabs"></div>
-      <div class="month-games-grid" id="monthGamesGrid"></div>
+    <div class="block">
+      <div class="block-title">Actividad por Mes</div>
+      <div class="months-grid" id="monthsGrid"></div>
     </div>
   </div>
 
   <script>
-    // Datos reales extraídos del PDF de Gabo459 (Steam Replay 2026)
-    const GABO_2026 = {
-      top3: [
-        {
-          appid: 570,
-          name: "Dota 2",
-          note: "Sobreviviste a la Feria Macabra.",
-          pct: "26%",
-          sessions: "736",
-          streak: "54 días"
-        },
-        {
-          appid: 2881650,
-          name: "miniBONG",
-          note: "Empezado en abril • 20 logros + Conjunto 100%",
-          pct: "3%",
-          sessions: "19",
-          streak: "8 días"
-        },
-        {
-          appid: 812140,
-          name: "Assassin's Creed® Odyssey",
-          note: "Atenea te estaba cuidando • 10 logros",
-          pct: "3%",
-          sessions: "45",
-          streak: "9 días"
-        }
-      ],
-      genres: [
-        { label: "MOBA", value: 0.95 },
-        { label: "Disparos de héroe", value: 0.55 },
-        { label: "Compañeros escritorio", value: 0.85 },
-        { label: "Defensa de torres", value: 0.72 },
-        { label: "Culto", value: 0.42 },
-        { label: "Bloques que caen", value: 0.48 }
-      ],
-      platinums: [
-        { appid: 2331030, name: "10 Million Pixels", date: "vie, 11 de diciembre" },
-        { appid: 629820, name: "Maneater", date: "lun, 5 de octubre" },
-        { appid: 206190, name: "Gunpoint", date: "mar, 22 de septiembre" },
-        { appid: 1227690, name: "Severed Steel", date: "mié, 9 de septiembre" },
-        { appid: 1817070, name: "Marvel's Spider-Man Remastered", date: "mar, 8 de septiembre" },
-        { appid: 960090, name: "Bloons TD 6", date: "mar, 25 de agosto" },
-        { appid: 306020, name: "Bloons TD 5", date: "mar, 25 de agosto" },
-        { appid: 329130, name: "Reassembly", date: "vie, 21 de agosto" },
-        { appid: 953490, name: "CARRION", date: "vie, 21 de agosto" },
-        { appid: 2948470, name: "Desktop Defender", date: "mié, 22 de julio" },
-        { appid: 2881650, name: "miniBONG", date: "jue, 16 de abril" }
-      ],
-      months: {
-        "Enero": [
-          { appid: 570, name: "Dota 2", pct: "50%", isNew: false },
-          { appid: 2840770, name: "Avatar: Frontiers of Pandora", pct: "24%", isNew: true },
-          { appid: 812140, name: "Assassin's Creed Odyssey", pct: "12%", isNew: false },
-          { appid: 489830, name: "The Elder Scrolls V: Skyrim", pct: "6%", isNew: false }
-        ],
-        "Febrero": [
-          { appid: 570, name: "Dota 2", pct: "17%", isNew: false },
-          { appid: 2840770, name: "Avatar: Frontiers of Pandora", pct: "6%", isNew: false },
-          { appid: 356190, name: "Middle-earth: Shadow of War", pct: "5%", isNew: false },
-          { appid: 1297330, name: "Olija", pct: "2%", isNew: true },
-          { appid: 553850, name: "HELLDIVERS™ 2", pct: "2%", isNew: false },
-          { appid: 632360, name: "Risk of Rain 2", pct: "2%", isNew: false },
-          { appid: 1809540, name: "Nine Sols", pct: "2%", isNew: true },
-          { appid: 239030, name: "Papers, Please", pct: "2%", isNew: true }
-        ],
-        "Marzo": [
-          { appid: 570, name: "Dota 2", pct: "29%", isNew: false },
-          { appid: 2344520, name: "Diablo® IV", pct: "8%", isNew: false },
-          { appid: 315210, name: "Suicide Squad: KTJL", pct: "7%", isNew: false },
-          { appid: 230410, name: "Warframe", pct: "5%", isNew: false }
-        ],
-        "Abril": [
-          { appid: 2881650, name: "miniBONG", pct: "47%", isNew: true },
-          { appid: 570, name: "Dota 2", pct: "24%", isNew: false },
-          { appid: 758190, name: "Dragon Cliff", pct: "11%", isNew: true },
-          { appid: 2357570, name: "Overwatch® 2", pct: "4%", isNew: false },
-          { appid: 976590, name: "Bus Simulator 21", pct: "3%", isNew: true },
-          { appid: 1515950, name: "Golf With Your Friends", pct: "2%", isNew: true }
-        ],
-        "Mayo": [
-          { appid: 812140, name: "Assassin's Creed Odyssey", pct: "27%", isNew: false },
-          { appid: 570, name: "Dota 2", pct: "21%", isNew: false },
-          { appid: 2357570, name: "Overwatch® 2", pct: "8%", isNew: false },
-          { appid: 2072450, name: "Star Wars: Galactic War", pct: "7%", isNew: false }
-        ],
-        "Junio": [
-          { appid: 1593500, name: "Just Cause 4", pct: "30%", isNew: true },
-          { appid: 570, name: "Dota 2", pct: "20%", isNew: false },
-          { appid: 2344520, name: "Diablo® IV", pct: "9%", isNew: false },
-          { appid: 2357570, name: "Overwatch® 2", pct: "7%", isNew: false },
-          { appid: 2322470, name: "Metal Slug Attack Reloaded", pct: "7%", isNew: false },
-          { appid: 601650, name: "Yu-Gi-Oh! Legacy of the Duelist", pct: "7%", isNew: false },
-          { appid: 1326470, name: "Sons Of The Forest", pct: "5%", isNew: true }
-        ],
-        "Julio": [
-          { appid: 570, name: "Dota 2", pct: "25%", isNew: false },
-          { appid: 2948470, name: "Desktop Defender", pct: "10%", isNew: false },
-          { appid: 1623730, name: "Palworld", pct: "3%", isNew: false },
-          { appid: 1601570, name: "The Alters", pct: "3%", isNew: true }
-        ],
-        "Agosto": [
-          { appid: 570, name: "Dota 2", pct: "37%", isNew: false },
-          { appid: 1623730, name: "Palworld", pct: "5%", isNew: false },
-          { appid: 1817070, name: "Marvel's Spider-Man Remastered", pct: "3%", isNew: false },
-          { appid: 1222700, name: "A Way Out", pct: "3%", isNew: true },
-          { appid: 447040, name: "Watch_Dogs® 2", pct: "3%", isNew: false },
-          { appid: 2835570, name: "Buckshot Roulette", pct: "2%", isNew: true },
-          { appid: 960090, name: "Bloons TD 6", pct: "2%", isNew: false }
-        ],
-        "Septiembre": [
-          { appid: 570, name: "Dota 2", pct: "13%", isNew: false },
-          { appid: 1817190, name: "Marvel's Spider-Man: Miles Morales", pct: "6%", isNew: true },
-          { appid: 1286320, name: "Exoprimal", pct: "2%", isNew: false },
-          { appid: 703080, name: "Planet Zoo", pct: "2%", isNew: true }
-        ],
-        "Octubre": [
-          { appid: 570, name: "Dota 2", pct: "46%", isNew: false },
-          { appid: 629820, name: "Maneater", pct: "7%", isNew: true },
-          { appid: 287450, name: "Rise of Nations: Extended Ed.", pct: "6%", isNew: false },
-          { appid: 809890, name: "Shining Resonance Refrain", pct: "5%", isNew: true },
-          { appid: 813780, name: "Age of Empires II: DE", pct: "4%", isNew: false },
-          { appid: 803050, name: "Per Aspera", pct: "4%", isNew: true },
-          { appid: 553850, name: "HELLDIVERS™ 2", pct: "4%", isNew: false },
-          { appid: 2867300, name: "RuneScape: Dragonwilds", pct: "4%", isNew: true }
-        ],
-        "Noviembre": [
-          { appid: 570, name: "Dota 2", pct: "34%", isNew: false },
-          { appid: 2322470, name: "Metal Slug Attack Reloaded", pct: "28%", isNew: true },
-          { appid: 1237950, name: "STAR WARS™ Battlefront™ II", pct: "8%", isNew: false },
-          { appid: 1151640, name: "Horizon Zero Dawn™", pct: "5%", isNew: false }
-        ],
-        "Diciembre": [
-          { appid: 570, name: "Dota 2", pct: "71%", isNew: false },
-          { appid: 2331030, name: "10 Million Pixels", pct: "8%", isNew: true },
-          { appid: 647830, name: "LEGO® Marvel Super Heroes 2", pct: "5%", isNew: false },
-          { appid: 1213700, name: "Bopl Battle", pct: "4%", isNew: false },
-          { appid: 2077750, name: "Friends vs Friends", pct: "3%", isNew: false },
-          { appid: 1222370, name: "Necromunda: Hired Gun", pct: "3%", isNew: false },
-          { appid: 2321470, name: "Deep Rock Galactic: Survivor", pct: "2%", isNew: true }
-        ]
-      }
-    };
+    // Cambia esta URL por la de tu Cloudflare Worker publicado
+    const WORKER_ENDPOINT = "https://steam-replay-proxy.TU-SUBDOMINIO.workers.dev";
+    const MONTH_NAMES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
-    function steamImg(appid) {
-      return `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`;
+    async function loadUserReplay() {
+      const user = document.getElementById("userInput").value.trim();
+      const year = document.getElementById("yearSelect").value;
+      const btn = document.getElementById("btnSearch");
+      const status = document.getElementById("statusMsg");
+
+      if (!user) return;
+
+      btn.disabled = true;
+      status.className = "status-msg";
+      status.textContent = `Buscando perfil y Resumen ${year} de "${user}"...`;
+
+      try {
+        const res = await fetch(`${WORKER_ENDPOINT}?user=${encodeURIComponent(user)}&year=${year}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || "No se pudieron obtener los datos.");
+        }
+
+        renderDashboard(data);
+        status.textContent = `Resumen ${year} de ${data.profile?.personaname || data.steamId} cargado.`;
+      } catch (err) {
+        status.className = "status-msg error";
+        status.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
     }
 
-    function drawRadar(genres) {
-      const canvas = document.getElementById("radarCanvas");
-      const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function renderDashboard(data) {
+      const { steamId, year, profile, stats, appNames } = data;
+      const pt = stats.playtime_stats || {};
+      const totals = pt.total_stats || {};
 
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2 + 4;
-      const radius = 82;
-      const sides = genres.length;
-
-      // Rejilla hexagonal
-      for (let level = 1; level <= 3; level++) {
-        const r = (radius / 3) * level;
-        ctx.beginPath();
-        for (let i = 0; i < sides; i++) {
-          const angle = (Math.PI * 2 * i) / sides - Math.PI / 2;
-          const x = cx + r * Math.cos(angle);
-          const y = cy + r * Math.sin(angle);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.strokeStyle = "rgba(102, 192, 244, 0.22)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
+      // Perfil
+      document.getElementById("yearBadge").textContent = `STEAM REPLAY ${year}`;
+      document.getElementById("displayName").textContent = profile?.personaname || steamId;
+      document.getElementById("steamIdSub").textContent = `SteamID: ${steamId}`;
+      if (profile?.avatarfull) {
+        document.getElementById("avatarImg").src = profile.avatarfull;
       }
 
-      // Ejes y etiquetas
-      ctx.font = "600 11px Segoe UI, sans-serif";
-      ctx.fillStyle = "#cbd5e1";
-      ctx.textAlign = "center";
+      // KPIs principales
+      document.getElementById("kGames").textContent = (totals.games_played ?? 0).toLocaleString();
+      document.getElementById("kNewGames").textContent = `${totals.new_games_played ?? 0} nuevos`;
+      document.getElementById("kAchievements").textContent = (totals.achievements_unlocked ?? 0).toLocaleString();
+      document.getElementById("kRare").textContent = `${totals.rare_achievements_unlocked ?? 0} raros`;
+      document.getElementById("kStreak").textContent = `${totals.longest_consecutive_days ?? 0} días`;
+      document.getElementById("kStreakGames").textContent = `${totals.longest_consecutive_days_games ?? 0} juegos en racha`;
+      document.getElementById("kSessions").textContent = (totals.total_sessions ?? 0).toLocaleString();
+      const newRelPct = Math.round((totals.new_releases_playtime_ratio || 0) * 100);
+      document.getElementById("kNewRelease").textContent = `${newRelPct}% en juegos de ${year}`;
 
-      for (let i = 0; i < sides; i++) {
-        const angle = (Math.PI * 2 * i) / sides - Math.PI / 2;
-        const x = cx + radius * Math.cos(angle);
-        const y = cy + radius * Math.sin(angle);
+      // Top 3 Juegos
+      const top3 = (pt.game_summary || []).slice(0, 3);
+      const topGrid = document.getElementById("topGamesGrid");
+      topGrid.innerHTML = top3.map((g, i) => {
+        const name = appNames[g.appid] || g.name || `AppID ${g.appid}`;
+        const pct = Math.round((g.relative_playtime || 0) * 100) || g.playtime_percent || 0;
+        const sessions = g.sessions || 0;
+        const streak = g.longest_consecutive_days || 0;
+        const img = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${g.appid}/header.jpg`;
 
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(x, y);
-        ctx.strokeStyle = "rgba(102, 192, 244, 0.18)";
-        ctx.stroke();
-
-        const lx = cx + (radius + 26) * Math.cos(angle);
-        const ly = cy + (radius + 18) * Math.sin(angle) + 4;
-        ctx.fillText(genres[i].label, lx, ly);
-      }
-
-      // Polígono de datos del jugador
-      ctx.beginPath();
-      genres.forEach((g, i) => {
-        const angle = (Math.PI * 2 * i) / sides - Math.PI / 2;
-        const r = radius * g.value;
-        const x = cx + r * Math.cos(angle);
-        const y = cy + r * Math.sin(angle);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.closePath();
-      ctx.fillStyle = "rgba(26, 159, 255, 0.35)";
-      ctx.fill();
-      ctx.strokeStyle = "#66c0f4";
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-    }
-
-    function renderTop3(list) {
-      const container = document.getElementById("top3Container");
-      container.innerHTML = list.map((g, idx) => `
-        <div class="game-card">
-          <img src="${steamImg(g.appid)}" crossorigin="anonymous" alt="${g.name}"
-               onerror="this.src='https://via.placeholder.com/460x215/182334/66c0f4?text=${encodeURIComponent(g.name)}'">
-          <div class="game-card-body">
-            <div>
-              <div style="font-size:0.75rem; color:var(--gold); font-weight:800;">#${idx + 1} MÁS JUGADO</div>
-              <h3>${g.name}</h3>
-              <div class="game-note">${g.note}</div>
-            </div>
-            <div class="game-metrics">
-              <div><strong>${g.pct}</strong><span>del año</span></div>
-              <div><strong>${g.sessions}</strong><span>sesiones</span></div>
-              <div><strong>${g.streak}</strong><span>seguidos</span></div>
+        return `
+          <div class="g-card">
+            <img src="${img}" crossorigin="anonymous" alt="${name}"
+                 onerror="this.src='https://via.placeholder.com/460x215/182334/66c0f4?text=${encodeURIComponent(name)}'">
+            <div class="g-body">
+              <div style="font-size:0.72rem; color:var(--gold); font-weight:800;">#${i + 1} DEL AÑO</div>
+              <h3>${name}</h3>
+              <div class="g-stats">
+                <div><strong>${pct}%</strong><span>tiempo</span></div>
+                <div><strong>${sessions}</strong><span>sesiones</span></div>
+                <div><strong>${streak}d</strong><span>racha</span></div>
+              </div>
             </div>
           </div>
-        </div>
-      `).join("");
-    }
+        `;
+      }).join("");
 
-    function renderPlatinums(list) {
-      const container = document.getElementById("platinumsContainer");
-      container.innerHTML = list.map(p => `
-        <div class="plat-row">
-          <img src="${steamImg(p.appid)}" crossorigin="anonymous" alt="${p.name}"
-               onerror="this.src='https://via.placeholder.com/184x69/121a26/66c0f4?text=100%25'">
-          <div class="plat-info">
-            <strong>${p.name}</strong>
-            <span>🏆 Completado el ${p.date}</span>
+      // Mes a Mes
+      const monthsData = pt.months || [];
+      const monthsGrid = document.getElementById("monthsGrid");
+      monthsGrid.innerHTML = MONTH_NAMES.map((mName, idx) => {
+        const mObj = monthsData[idx] || {};
+        const topMonthGames = (mObj.game_summary || []).slice(0, 4);
+        const listHtml = topMonthGames.length
+          ? topMonthGames.map(mg => {
+              const gName = appNames[mg.appid] || `App ${mg.appid}`;
+              const gPct = Math.max(1, Math.round((mg.relative_playtime || 0) * 100));
+              return `<div class="mini-game"><span title="${gName}">${gName}</span><strong>${gPct}%</strong></div>`;
+            }).join("")
+          : `<div style="font-size:0.75rem; color:var(--muted)">Sin actividad registrada</div>`;
+
+        return `
+          <div class="month-box">
+            <h4>${mName}</h4>
+            ${listHtml}
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    let currentMonth = "Diciembre";
-
-    function renderMonths(monthsObj, activeMonth) {
-      currentMonth = activeMonth;
-      const tabs = document.getElementById("monthsTabs");
-      const grid = document.getElementById("monthGamesGrid");
-      const monthNames = Object.keys(monthsObj);
-
-      tabs.innerHTML = monthNames.map(m => `
-        <button class="m-tab ${m === activeMonth ? 'active' : ''}" onclick="renderMonths(GABO_2026.months, '${m}')">${m}</button>
-      `).join("");
-
-      const games = monthsObj[activeMonth] || [];
-      grid.innerHTML = games.map(g => `
-        <div class="m-game-card">
-          ${g.isNew ? '<span class="new-badge">Nuevo 2026</span>' : ''}
-          <img src="${steamImg(g.appid)}" crossorigin="anonymous" alt="${g.name}"
-               onerror="this.src='https://via.placeholder.com/230x107/121a26/66c0f4?text=Steam'">
-          <div class="m-game-meta">
-            <span title="${g.name}">${g.name}</span>
-            <strong>${g.pct}</strong>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function loadGabo2026() {
-      drawRadar(GABO_2026.genres);
-      renderTop3(GABO_2026.top3);
-      renderPlatinums(GABO_2026.platinums);
-      renderMonths(GABO_2026.months, "Diciembre");
-    }
-
-    async function exportImage(elementId, filename) {
-      const el = document.getElementById(elementId);
-      const canvas = await html2canvas(el, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: "#0b1018"
-      });
+    async function downloadPoster() {
+      const poster = document.getElementById("poster");
+      const name = document.getElementById("displayName").textContent.replace(/\s+/g, "_");
+      const year = document.getElementById("yearSelect").value;
+      const canvas = await html2canvas(poster, { scale: 2, useCORS: true, backgroundColor: "#0b1018" });
       const a = document.createElement("a");
-      a.download = filename;
+      a.download = `Steam_Replay_${year}_${name}.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
     }
-
-    // Inicializar al abrir la página
-    loadGabo2026();
   </script>
 </body>
 </html>
