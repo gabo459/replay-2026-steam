@@ -3,48 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generador de Resumen de Steam — Gabo459</title>
+  <title>Resumen del Año en Steam — Generador Público</title>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
-      --bg: #080c12;
-      --card: #111926;
-      --card-alt: #182334;
+      --bg: #0b0e14;
+      --surface: #141a24;
+      --surface-2: #1b2433;
       --cyan: #66c0f4;
+      --aqua: #34f3fe;
       --blue: #1a9fff;
+      --coral: #d67070;
+      --gold: #f4d760;
       --green: #4ade80;
-      --gold: #fbbf24;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(102, 192, 244, 0.18);
+      --text: #f3f6fa;
+      --muted: #93a3b8;
+      --border: rgba(102, 192, 244, 0.16);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #16263d 0%, var(--bg) 60%);
+      background: radial-gradient(circle at 50% 0%, #1a2c47 0%, var(--bg) 55%);
       color: var(--text);
-      padding: 24px 16px 60px;
+      padding: 20px 14px 64px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 14px;
     }
 
     .search-bar {
       width: 100%;
-      max-width: 1060px;
-      background: rgba(17, 25, 38, 0.94);
+      max-width: 1120px;
+      background: rgba(20, 26, 36, 0.94);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 18px;
+      border-radius: 14px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
 
     .input-group {
@@ -55,252 +61,227 @@
     }
 
     input, select {
-      background: #0b111a;
-      border: 1px solid #2a3b52;
+      background: #0d121b;
+      border: 1px solid #2b3c54;
       color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
       font-size: 0.9rem;
       outline: none;
     }
-    input[type="text"] { flex: 1; min-width: 210px; }
-    select { width: 95px; cursor: pointer; }
+    input[type="text"] { flex: 1; min-width: 240px; }
+    input:focus, select:focus { border-color: var(--cyan); }
+    select { width: 92px; cursor: pointer; }
 
     button, .btn-file {
       background: linear-gradient(135deg, #1a9fff, #0284c7);
       color: #fff;
       border: none;
-      padding: 10px 16px;
-      border-radius: 10px;
+      padding: 9px 15px;
+      border-radius: 8px;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       cursor: pointer;
       transition: 0.15s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
     }
     button:hover, .btn-file:hover { opacity: 0.92; transform: translateY(-1px); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-png { background: linear-gradient(135deg, #10b981, #059669); }
-    .btn-sec { background: #223046; border: 1px solid #334866; font-weight: 600; }
-    #jsonFile { display: none; }
+    .btn-sec { background: #223046; border: 1px solid #354b6b; font-weight: 600; }
+    #dataFile { display: none; }
+
+    .helper-banner {
+      width: 100%;
+      max-width: 1120px;
+      background: rgba(27, 36, 51, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .helper-banner a { color: var(--aqua); font-weight: 600; text-decoration: none; }
+    .helper-banner a:hover { text-decoration: underline; }
 
     .status-msg {
       width: 100%;
-      max-width: 1060px;
+      max-width: 1120px;
       text-align: center;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: var(--cyan);
-      min-height: 20px;
+      min-height: 18px;
     }
     .status-msg.error { color: #f87171; }
+    .status-msg a { color: var(--aqua); text-decoration: underline; }
 
-    /* Póster Exportable */
+    /* Póster principal */
     #poster {
       width: 100%;
-      max-width: 1060px;
-      background: linear-gradient(180deg, #101824 0%, #0b1018 100%);
-      border: 1px solid rgba(102, 192, 244, 0.25);
-      border-radius: 24px;
-      padding: 36px;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
+      max-width: 1120px;
+      background: #0f141d;
+      border: 1px solid rgba(102, 192, 244, 0.24);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
       display: flex;
       flex-direction: column;
-      gap: 26px;
     }
 
-    .header-box {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
+    .replay-hero {
+      position: relative;
+      padding: 36px 36px 32px;
+      overflow: hidden;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 22px;
+      background: linear-gradient(135deg, #182840 0%, #0e1520 100%);
     }
 
-    .user-identity {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .user-avatar {
-      width: 68px;
-      height: 68px;
-      border-radius: 14px;
-      border: 2px solid var(--cyan);
-      object-fit: cover;
-      background: var(--card-alt);
-    }
-
-    .pill {
-      display: inline-block;
-      background: rgba(102, 192, 244, 0.15);
-      color: var(--cyan);
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-
-    .header-box h1 {
-      font-size: 2rem;
-      font-weight: 900;
-      background: linear-gradient(90deg, #fff, #66c0f4);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .kpi-row {
+    .hero-mosaic {
+      position: absolute;
+      inset: 0;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      grid-auto-rows: 95px;
+      gap: 4px;
+      opacity: 0.24;
+      pointer-events: none;
+      transform: scale(1.04);
     }
 
-    .kpi {
-      background: var(--card-alt);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 16px;
-      text-align: center;
+    .hero-mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(14, 21, 32, 0.55) 0%, rgba(15, 20, 29, 0.96) 100%);
+      pointer-events: none;
     }
 
-    .kpi strong {
-      display: block;
-      font-size: 2.1rem;
-      font-weight: 900;
-      color: #fff;
-    }
+    .hero-content { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 24px; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; }
+    .user-identity { display: flex; align-items: center; gap: 18px; }
 
-    .kpi span {
-      font-size: 0.8rem;
-      color: var(--cyan);
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-
-    .kpi small {
-      display: block;
-      margin-top: 6px;
-      font-size: 0.75rem;
-      color: var(--green);
-    }
-
-    .block {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-    }
-
-    .block-title {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--cyan);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 16px;
-    }
-
-    .top-games {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-
-    .g-card {
-      background: var(--card-alt);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .g-card img {
-      width: 100%;
-      height: 138px;
-      object-fit: cover;
-      display: block;
-      background: #0b1018;
-    }
-
-    .g-body {
-      padding: 14px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .g-body h3 {
-      font-size: 1rem;
-      margin-bottom: 10px;
-    }
-
-    .g-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--card);
-      padding: 8px;
-      border-radius: 8px;
-      text-align: center;
-    }
-
-    .g-stats strong { display: block; font-size: 0.95rem; }
-    .g-stats span { font-size: 0.68rem; color: var(--muted); }
-
-    .months-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-      gap: 12px;
-    }
-
-    .month-box {
-      background: var(--card-alt);
+    .user-avatar {
+      width: 78px;
+      height: 78px;
       border-radius: 12px;
-      padding: 12px;
-      border: 1px solid rgba(255,255,255,0.05);
+      border: 2px solid var(--aqua);
+      box-shadow: 0 0 24px rgba(52, 243, 254, 0.28);
+      object-fit: cover;
+      background: var(--surface-2);
     }
 
-    .month-box h4 {
-      font-size: 0.88rem;
-      color: var(--cyan);
-      margin-bottom: 8px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      padding-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
+    .replay-kicker { font-size: 0.82rem; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--aqua); margin-bottom: 4px; }
+    .hero-top h1 { font-size: 2.15rem; font-weight: 900; letter-spacing: -0.5px; color: #fff; line-height: 1.1; }
+    .hero-top h1 span { color: var(--cyan); }
+    .hero-subline { margin-top: 6px; font-size: 0.84rem; color: var(--muted); }
 
-    .mini-game {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      padding: 4px 0;
-      gap: 8px;
-    }
+    .hero-cta { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .steam-official-btn { background: linear-gradient(90deg, #2b7de9, #1a9fff); color: #fff; padding: 9px 16px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; }
+    .year-pills { display: flex; gap: 6px; }
+    .year-pill { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--text); padding: 4px 10px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .year-pill.active { background: var(--cyan); color: #09101a; border-color: var(--cyan); }
 
-    .mini-game span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .intro-headline { font-size: 1.25rem; font-weight: 700; color: #e2e8f0; }
+    .intro-headline strong { color: var(--aqua); }
 
-    .mini-game strong {
-      color: var(--green);
-      flex-shrink: 0;
-    }
+    .highlights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .hl-card { position: relative; border-radius: 12px; overflow: hidden; min-height: 185px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid rgba(255, 255, 255, 0.1); background: linear-gradient(145deg, #1b283c 0%, #111824 100%); }
+    .hl-card.card-games { background: linear-gradient(145deg, #153448 0%, #0f1c29 100%); border-color: rgba(52, 243, 254, 0.28); }
+    .hl-card.card-ach { background: linear-gradient(145deg, #2a2142 0%, #131624 100%); border-color: rgba(136, 132, 216, 0.32); }
+    .hl-card.card-streak { background: linear-gradient(145deg, #3b242c 0%, #17141d 100%); border-color: rgba(214, 112, 112, 0.32); }
+    .hl-card-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.38; pointer-events: none; }
+    .hl-card-grad { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12, 17, 26, 0.35) 0%, rgba(12, 17, 26, 0.92) 100%); pointer-events: none; }
+    .hl-inner { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .hl-big { font-size: 2.35rem; font-weight: 900; line-height: 1; color: #fff; }
+    .hl-label { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--cyan); margin-top: 4px; }
+    .hl-diff { font-size: 0.76rem; color: var(--green); margin-top: 4px; font-weight: 600; }
+    .hl-subrow { display: flex; gap: 16px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+    .hl-subitem strong { display: block; font-size: 1.15rem; font-weight: 800; color: #fff; }
+    .hl-subitem span { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .hl-game-title { font-size: 1.1rem; font-weight: 800; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
 
-    @media (max-width: 800px) {
-      .kpi-row { grid-template-columns: repeat(2, 1fr); }
-      .top-games { grid-template-columns: 1fr; }
+    .poster-body { padding: 32px 36px 36px; display: flex; flex-direction: column; gap: 30px; }
+    .sec-header { margin-bottom: 16px; }
+    .sec-header h2 { font-size: 1.35rem; font-weight: 800; color: #fff; }
+    .sec-header p { font-size: 0.86rem; color: var(--muted); margin-top: 3px; }
+
+    .comp-layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+    .panel-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .median-list { display: flex; flex-direction: column; gap: 18px; }
+    .median-item-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 0.92rem; }
+    .median-item-top strong { color: var(--aqua); font-size: 1.05rem; }
+    .median-bar-bg { height: 12px; background: #0b0f17; border-radius: 999px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08); }
+    .median-bar-fill { height: 100%; background: linear-gradient(90deg, #1a9fff, #34f3fe); border-radius: 999px; }
+    .median-sub { font-size: 0.76rem; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; }
+
+    .donut-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .donut-legend { display: flex; gap: 14px; font-size: 0.78rem; margin-bottom: 12px; flex-wrap: wrap; }
+    .leg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+    .donut-metrics { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 190px; }
+    .donut-stat { background: var(--surface-2); padding: 12px 14px; border-radius: 10px; border-left: 3px solid var(--aqua); }
+    .donut-stat.steam-avg { border-left-color: var(--muted); }
+    .donut-stat strong { font-size: 1.35rem; color: #fff; display: block; }
+    .donut-stat span { font-size: 0.76rem; color: var(--muted); line-height: 1.35; display: block; margin-top: 2px; }
+
+    .radar-social-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+    .radar-container { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .social-rows { display: flex; flex-direction: column; gap: 8px; }
+    .social-row { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; padding: 5px 0; }
+    .social-row.muted-row { opacity: 0.45; }
+    .social-dots { flex: 1; border-bottom: 1px dotted rgba(255, 255, 255, 0.2); height: 1px; }
+    .social-val { font-weight: 800; color: var(--cyan); min-width: 28px; text-align: right; }
+
+    .spotlight-list { display: flex; flex-direction: column; gap: 18px; }
+    .spot-card { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); background: var(--surface); padding: 20px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: center; }
+    .spot-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.16; pointer-events: none; }
+    .spot-left, .spot-right { position: relative; z-index: 2; }
+    .spot-top-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    .rank-tag { background: var(--gold); color: #111; font-size: 0.72rem; font-weight: 900; padding: 2px 8px; border-radius: 4px; }
+    .new-year-tag { background: rgba(52, 243, 254, 0.16); color: var(--aqua); border: 1px solid rgba(52, 243, 254, 0.35); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+    .store-link { font-size: 0.74rem; color: var(--cyan); text-decoration: none; margin-left: auto; }
+    .spot-hero-row { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+    .spot-thumb { width: 148px; height: 69px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.15); flex-shrink: 0; background: #0b1018; }
+    .spot-title { font-size: 1.25rem; font-weight: 900; color: #fff; }
+    .spot-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: rgba(11, 15, 23, 0.78); padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.06); }
+    .spot-kpi strong { display: block; font-size: 1.05rem; font-weight: 800; color: #fff; }
+    .spot-kpi span { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+    .spot-right { background: rgba(11, 15, 23, 0.78); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 10px; padding: 12px 14px; }
+    .spot-chart-label { font-size: 0.74rem; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+
+    .months-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .view-tabs { display: inline-flex; background: #0b0f17; padding: 4px; border-radius: 8px; border: 1px solid var(--border); }
+    .view-tab { background: transparent; color: var(--muted); padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; }
+    .view-tab.active { background: var(--cyan); color: #09101a; }
+
+    .months-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .months-grid.chrono-mode { grid-template-columns: repeat(2, 1fr); }
+    .month-box { background: var(--surface); border-radius: 12px; padding: 14px; border: 1px solid var(--border); }
+    .month-box h4 { font-size: 0.92rem; font-weight: 800; color: var(--cyan); margin-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .mini-game { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; padding: 5px 0; gap: 8px; }
+    .mini-game-info { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .mini-game-thumb { width: 48px; height: 22px; border-radius: 3px; object-fit: cover; flex-shrink: 0; display: none; }
+    .chrono-mode .mini-game-thumb { display: block; }
+    .mini-game-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .first-badge { font-size: 0.65rem; background: rgba(52, 243, 254, 0.14); color: var(--aqua); padding: 1px 5px; border-radius: 3px; flex-shrink: 0; }
+    .mini-game strong { color: var(--green); flex-shrink: 0; }
+
+    @media (max-width: 900px) {
+      .highlights-grid { grid-template-columns: 1fr; }
+      .comp-layout, .radar-social-grid, .spot-card { grid-template-columns: 1fr; }
+      .months-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .months-grid, .months-grid.chrono-mode { grid-template-columns: 1fr; }
+      .replay-hero, .poster-body { padding: 20px; }
     }
   </style>
 </head>
@@ -308,7 +289,7 @@
 
   <div class="search-bar">
     <div class="input-group">
-      <input type="text" id="userInput" value="Gabo459" placeholder="SteamID64, nombre (ej. Gabo459) o URL..." />
+      <input type="text" id="userInput" placeholder="Tu usuario de Steam, URL de perfil, SteamID64 o Código de Amigo..." onkeydown="if(event.key==='Enter') loadUserReplay()" />
       <select id="yearSelect">
         <option value="2026" selected>2026</option>
         <option value="2025">2025</option>
@@ -317,163 +298,130 @@
         <option value="2022">2022</option>
       </select>
       <button id="btnSearch" onclick="loadUserReplay()">Generar Resumen</button>
-      <label for="jsonFile" class="btn-file btn-sec">Subir JSON</label>
-      <input type="file" id="jsonFile" accept=".json" onchange="handleJsonUpload(event)" />
+      <label for="dataFile" class="btn-file btn-sec" title="Sube un archivo .html guardado con Ctrl+S desde tu Steam Replay o un .json">Subir HTML / JSON</label>
+      <input type="file" id="dataFile" accept=".html,.htm,.txt,.json" onchange="handleFileUpload(event)" />
     </div>
-    <button class="btn-png" onclick="downloadPoster()">⬇ Descargar PNG</button>
+    <button class="btn-sec" onclick="copyShareLink()" title="Copiar enlace directo a este resumen">🔗 Compartir</button>
+    <button class="btn-png" onclick="downloadPoster()">⬇ PNG</button>
   </div>
 
-  <div class="status-msg" id="statusMsg">Mostrando Resumen 2026 precargado de Gabo459.</div>
+  <div class="helper-banner">
+    <span><strong>1.</strong> Asegúrate de poner tu Resumen en <strong>«Pública»</strong> desde <a href="https://store.steampowered.com/replay" target="_blank" rel="noopener">store.steampowered.com/replay ↗</a> (botón Compartir).</span>
+    <span><strong>2.</strong> ¿Lo tienes en Privado? Abre tu Replay en Steam, presiona <strong>Ctrl + S</strong> (HTML) y súbelo con <strong>Subir HTML / JSON</strong>.</span>
+  </div>
+
+  <div class="status-msg" id="statusMsg">Ingresa cualquier usuario, URL de perfil, SteamID64 o Código de Amigo para generar su Resumen.</div>
 
   <div id="poster">
-    <div class="header-box">
-      <div class="user-identity">
-        <img id="avatarImg" class="user-avatar"
-             src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"
-             crossorigin="anonymous" alt="Avatar">
-        <div>
-          <span class="pill" id="yearBadge">STEAM REPLAY 2026</span>
-          <h1 id="displayName">Gabo459</h1>
-          <div style="font-size:0.82rem; color:var(--muted)" id="steamIdSub">SteamID: 76561198088995406</div>
+    <div class="replay-hero">
+      <div class="hero-mosaic" id="heroMosaic"></div>
+      <div class="hero-overlay"></div>
+
+      <div class="hero-content">
+        <div class="hero-top">
+          <div class="user-identity">
+            <img id="avatarImg" class="user-avatar"
+                 src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"
+                 crossorigin="anonymous" alt="Avatar">
+            <div>
+              <div class="replay-kicker" id="yearBadge">RESUMEN DEL AÑO 2026 EN STEAM</div>
+              <h1>DE <span id="displayName">Tu Perfil de Steam</span></h1>
+              <div class="hero-subline" id="steamIdSub">Escribe tu usuario arriba o sube tu archivo HTML/JSON</div>
+            </div>
+          </div>
+
+          <div class="hero-cta">
+            <a id="officialReplayLink" class="steam-official-btn" href="https://store.steampowered.com/replay" target="_blank" rel="noopener">
+              Abrir en Steam ↗
+            </a>
+            <div class="year-pills" id="yearPills"></div>
+          </div>
+        </div>
+
+        <div class="intro-headline" id="introHeadline">
+          Consulta las estadísticas del año de cualquier jugador de Steam.
+        </div>
+
+        <div class="highlights-grid" id="highlightsGrid"></div>
+      </div>
+    </div>
+
+    <div class="poster-body">
+      <div>
+        <div class="sec-header">
+          <h2 id="compTitle">Análisis comparativo</h2>
+          <p id="compSub">Comparación frente a la mediana de la comunidad de Steam</p>
+        </div>
+        <div class="comp-layout">
+          <div class="panel-box"><div class="median-list" id="medianBars"></div></div>
+          <div class="panel-box">
+            <div class="donut-legend">
+              <span><i class="leg-dot" style="background:#34f3fe"></i>Juegos nuevos</span>
+              <span><i class="leg-dot" style="background:#d67070"></i>Recientes</span>
+              <span><i class="leg-dot" style="background:#f4d760"></i>Clásicos</span>
+            </div>
+            <div class="donut-wrap" id="donutSection"></div>
+          </div>
         </div>
       </div>
-      <div style="text-align:right; font-size:0.82rem; color:var(--muted)">
-        <div>Resumen Anual de Actividad</div>
-        <div style="color:var(--cyan); font-weight:700;">store.steampowered.com/replay</div>
-      </div>
-    </div>
 
-    <div class="kpi-row">
-      <div class="kpi">
-        <strong id="kGames">480</strong>
-        <span>Juegos Jugados</span>
-        <small id="kNewGames">313 nuevos</small>
-      </div>
-      <div class="kpi">
-        <strong id="kAchievements">2,278</strong>
-        <span>Logros Desbloqueados</span>
-        <small id="kRare">830 raros</small>
-      </div>
-      <div class="kpi">
-        <strong id="kStreak">94 días</strong>
-        <span>Racha Máxima</span>
-        <small id="kStreakGames">145 juegos en racha</small>
-      </div>
-      <div class="kpi">
-        <strong id="kSessions">1,420</strong>
-        <span>Sesiones Totales</span>
-        <small id="kNewRelease">3% en lanzamientos 2026</small>
-      </div>
-    </div>
+      <div class="radar-social-grid">
+        <div class="panel-box">
+          <div class="sec-header">
+            <h2>Eres lo que juegas</h2>
+            <p id="radarSub">Tipos de juegos a los que dedicó más tiempo</p>
+          </div>
+          <div class="radar-container" id="radarChartBox"></div>
+        </div>
 
-    <div class="block">
-      <div class="block-title">Top 3 Juegos Más Jugados</div>
-      <div class="top-games" id="topGamesGrid"></div>
-    </div>
+        <div class="panel-box">
+          <div class="sec-header">
+            <h2>En cifras</h2>
+            <p>Actividad en la comunidad y Workshop de Steam</p>
+          </div>
+          <div class="social-rows" id="socialRows"></div>
+        </div>
+      </div>
 
-    <div class="block">
-      <div class="block-title">Actividad por Mes</div>
-      <div class="months-grid" id="monthsGrid"></div>
+      <div>
+        <div class="sec-header">
+          <h2 id="spotlightTitle">Juegos más jugados en detalle</h2>
+          <p>Desglose de sesiones, rachas, logros y distribución mensual</p>
+        </div>
+        <div class="spotlight-list" id="spotlightList"></div>
+      </div>
+
+      <div>
+        <div class="months-toolbar">
+          <div class="sec-header" style="margin-bottom:0">
+            <h2 id="monthsTitle">Actividad mes a mes</h2>
+            <p>Distribución porcentual de tiempo de juego por mes</p>
+          </div>
+          <div class="view-tabs" data-html2canvas-ignore="true">
+            <button type="button" class="view-tab active" id="tabGrid" onclick="setMonthView('grid')">Vista en cuadrícula</button>
+            <button type="button" class="view-tab" id="tabChrono" onclick="setMonthView('chrono')">Vista cronológica</button>
+          </div>
+        </div>
+        <div class="months-grid" id="monthsGrid"></div>
+      </div>
     </div>
   </div>
 
   <script>
     const WORKER_ENDPOINT = "https://steam-replay-proxy.ernestoygabo.workers.dev";
     const MONTH_NAMES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    const MONTH_SHORT = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+    const AVAILABLE_YEARS = ["2022", "2023", "2024", "2025", "2026"];
 
-    const DEFAULT_GABO_2026 = {
-      steamId: "76561198088995406",
-      year: "2026",
-      profile: {
-        personaname: "Gabo459",
-        avatarfull: "https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"
-      },
-      appNames: {
-        570: "Dota 2",
-        2881650: "miniBONG",
-        812140: "Assassin's Creed® Odyssey",
-        2840770: "Avatar: Frontiers of Pandora",
-        489830: "The Elder Scrolls V: Skyrim",
-        356190: "Middle-earth: Shadow of War",
-        1297330: "Olija",
-        553850: "HELLDIVERS™ 2",
-        632360: "Risk of Rain 2",
-        1809540: "Nine Sols",
-        239030: "Papers, Please",
-        2344520: "Diablo® IV",
-        315210: "Suicide Squad: KTJL",
-        230410: "Warframe",
-        758190: "Dragon Cliff",
-        2357570: "Overwatch® 2",
-        976590: "Bus Simulator 21",
-        1515950: "Golf With Your Friends",
-        2072450: "Star Wars: Galactic War",
-        1593500: "Just Cause 4",
-        2322470: "Metal Slug Attack Reloaded",
-        601650: "Yu-Gi-Oh! Legacy of the Duelist",
-        1326470: "Sons Of The Forest",
-        2948470: "Desktop Defender",
-        1623730: "Palworld",
-        1601570: "The Alters",
-        1817070: "Marvel's Spider-Man Remastered",
-        1222700: "A Way Out",
-        447040: "Watch_Dogs® 2",
-        2835570: "Buckshot Roulette",
-        960090: "Bloons TD 6",
-        1817190: "Marvel's Spider-Man: Miles Morales",
-        1286320: "Exoprimal",
-        703080: "Planet Zoo",
-        629820: "Maneater",
-        287450: "Rise of Nations: Extended Ed.",
-        809890: "Shining Resonance Refrain",
-        813780: "Age of Empires II: DE",
-        803050: "Per Aspera",
-        2867300: "RuneScape: Dragonwilds",
-        1237950: "STAR WARS™ Battlefront™ II",
-        1151640: "Horizon Zero Dawn™",
-        2331030: "10 Million Pixels",
-        647830: "LEGO® Marvel Super Heroes 2",
-        1213700: "Bopl Battle",
-        2077750: "Friends vs Friends",
-        1222370: "Necromunda: Hired Gun",
-        2321470: "Deep Rock Galactic: Survivor"
-      },
-      stats: {
-        playtime_stats: {
-          total_stats: {
-            games_played: 480,
-            new_games_played: 313,
-            achievements_unlocked: 2278,
-            rare_achievements_unlocked: 830,
-            longest_consecutive_days: 94,
-            longest_consecutive_days_games: 145,
-            total_sessions: 1420,
-            new_releases_playtime_ratio: 0.03
-          },
-          game_summary: [
-            { appid: 570, relative_playtime: 0.26, sessions: 736, longest_consecutive_days: 54 },
-            { appid: 2881650, relative_playtime: 0.03, sessions: 19, longest_consecutive_days: 8 },
-            { appid: 812140, relative_playtime: 0.03, sessions: 45, longest_consecutive_days: 9 }
-          ],
-          months: [
-            { game_summary: [{ appid: 570, relative_playtime: 0.50 }, { appid: 2840770, relative_playtime: 0.24 }, { appid: 812140, relative_playtime: 0.12 }, { appid: 489830, relative_playtime: 0.06 }] },
-            { game_summary: [{ appid: 570, relative_playtime: 0.17 }, { appid: 2840770, relative_playtime: 0.06 }, { appid: 356190, relative_playtime: 0.05 }, { appid: 1297330, relative_playtime: 0.02 }] },
-            { game_summary: [{ appid: 570, relative_playtime: 0.29 }, { appid: 2344520, relative_playtime: 0.08 }, { appid: 315210, relative_playtime: 0.07 }, { appid: 230410, relative_playtime: 0.05 }] },
-            { game_summary: [{ appid: 2881650, relative_playtime: 0.47 }, { appid: 570, relative_playtime: 0.24 }, { appid: 758190, relative_playtime: 0.11 }, { appid: 2357570, relative_playtime: 0.04 }] },
-            { game_summary: [{ appid: 812140, relative_playtime: 0.27 }, { appid: 570, relative_playtime: 0.21 }, { appid: 2357570, relative_playtime: 0.08 }, { appid: 2072450, relative_playtime: 0.07 }] },
-            { game_summary: [{ appid: 1593500, relative_playtime: 0.30 }, { appid: 570, relative_playtime: 0.20 }, { appid: 2344520, relative_playtime: 0.09 }, { appid: 2357570, relative_playtime: 0.07 }] },
-            { game_summary: [{ appid: 570, relative_playtime: 0.25 }, { appid: 2948470, relative_playtime: 0.10 }, { appid: 1623730, relative_playtime: 0.03 }, { appid: 1601570, relative_playtime: 0.03 }] },
-            { game_summary: [{ appid: 570, relative_playtime: 0.37 }, { appid: 1623730, relative_playtime: 0.05 }, { appid: 1817070, relative_playtime: 0.03 }, { appid: 1222700, relative_playtime: 0.03 }] },
-            { game_summary: [{ appid: 570, relative_playtime: 0.13 }, { appid: 1817190, relative_playtime: 0.06 }, { appid: 1286320, relative_playtime: 0.02 }, { appid: 703080, relative_playtime: 0.02 }] },
-            { game_summary: [{ appid: 570, relative_playtime: 0.46 }, { appid: 629820, relative_playtime: 0.07 }, { appid: 287450, relative_playtime: 0.06 }, { appid: 809890, relative_playtime: 0.05 }] },
-            { game_summary: [{ appid: 570, relative_playtime: 0.34 }, { appid: 2322470, relative_playtime: 0.28 }, { appid: 1237950, relative_playtime: 0.08 }, { appid: 1151640, relative_playtime: 0.05 }] },
-            { game_summary: [{ appid: 570, relative_playtime: 0.71 }, { appid: 2331030, relative_playtime: 0.08 }, { appid: 647830, relative_playtime: 0.05 }, { appid: 1213700, relative_playtime: 0.04 }] }
-          ]
-        }
+    function getAssetUrl(appid, appAssets, type = "hero") {
+      const entry = appAssets?.[appid];
+      if (entry && entry[type]) return entry[type];
+      if (type === "hero") {
+        return `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/library_hero.jpg`;
       }
-    };
+      return `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`;
+    }
 
-    // Busca recursivamente la primera clave numérica que coincida en cualquier nivel del objeto
     function findMetric(obj, keys, fallback = 0) {
       if (!obj || typeof obj !== "object") return fallback;
       for (const k of keys) {
@@ -488,19 +436,12 @@
       return fallback;
     }
 
-    // Extrae el tiempo bruto o ratio de un juego (soporta segundos, minutos, ratio 0..1 o porcentaje 0..100)
     function extractRawTime(item) {
       const s = item?.stats || item || {};
       const candidates = [
-        s.relative_playtime,
-        s.playtime_percent,
-        s.percent_of_playtime,
-        s.playtime_ratio,
-        s.total_playtime_seconds,
-        s.playtime_seconds,
-        s.time_played,
-        s.total_playtime,
-        s.playtime
+        s.relative_playtime, s.playtime_percent, s.percent_of_playtime,
+        s.playtime_ratio, s.total_playtime_seconds, s.playtime_seconds,
+        s.time_played, s.total_playtime, s.playtime
       ];
       for (const v of candidates) {
         if (typeof v === "number" && v > 0) return v;
@@ -508,23 +449,38 @@
       return 0;
     }
 
-    // Calcula porcentajes reales para una lista de juegos (ya sea ratio 0..1, 0..100 o segundos totales)
     function computePercentages(gamesList, globalTotalTime = 0) {
       const raws = gamesList.map(extractRawTime);
       const maxVal = Math.max(...raws, 0);
-
-      // Caso A: Vienen como ratio entre 0 y 1 (ej. 0.26 -> 26%)
-      if (maxVal > 0 && maxVal <= 1.0) {
-        return raws.map(v => Math.round(v * 100));
-      }
-      // Caso B: Ya vienen en escala 0 a 100 (ej. 26 -> 26%)
-      if (maxVal > 1.0 && maxVal <= 100 && raws.reduce((a, b) => a + b, 0) <= 105) {
-        return raws.map(v => Math.round(v));
-      }
-      // Caso C: Vienen en segundos o minutos de juego -> calcular porcentaje respecto al total
+      if (maxVal > 0 && maxVal <= 1.0) return raws.map(v => Math.round(v * 100));
+      if (maxVal > 1.0 && maxVal <= 100 && raws.reduce((a, b) => a + b, 0) <= 105) return raws.map(v => Math.round(v));
       const sumList = raws.reduce((a, b) => a + b, 0);
       const denominator = globalTotalTime > sumList ? globalTotalTime : (sumList || 1);
       return raws.map(v => Math.round((v / denominator) * 100));
+    }
+
+    function setMonthView(mode) {
+      const grid = document.getElementById("monthsGrid");
+      document.getElementById("tabGrid").classList.toggle("active", mode === "grid");
+      document.getElementById("tabChrono").classList.toggle("active", mode === "chrono");
+      grid.classList.toggle("chrono-mode", mode === "chrono");
+    }
+
+    function selectYearPill(y) {
+      document.getElementById("yearSelect").value = y;
+      loadUserReplay();
+    }
+
+    function copyShareLink() {
+      const user = document.getElementById("userInput").value.trim();
+      const year = document.getElementById("yearSelect").value;
+      const shareUrl = new URL(window.location.href);
+      if (user) shareUrl.searchParams.set("user", user);
+      shareUrl.searchParams.set("year", year);
+      navigator.clipboard.writeText(shareUrl.toString());
+      const status = document.getElementById("statusMsg");
+      status.className = "status-msg";
+      status.textContent = "Enlace directo copiado al portapapeles.";
     }
 
     async function loadUserReplay() {
@@ -533,15 +489,21 @@
       const btn = document.getElementById("btnSearch");
       const status = document.getElementById("statusMsg");
 
-      if (!user) return;
-
-      if ((user.toLowerCase() === "gabo459" || user === "76561198088995406") && year === "2026") {
-        renderDashboard(DEFAULT_GABO_2026);
+      if (!user) {
+        status.className = "status-msg error";
+        status.textContent = "Escribe un usuario, URL de Steam, SteamID64 o Código de Amigo.";
+        return;
       }
+
+      // Actualizar URL sin recargar para facilitar compartir
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("user", user);
+      nextUrl.searchParams.set("year", year);
+      window.history.replaceState({}, "", nextUrl);
 
       btn.disabled = true;
       status.className = "status-msg";
-      status.textContent = `Consultando Steam Replay ${year} para "${user}"...`;
+      status.textContent = `Buscando Resumen ${year} de "${user}" en Steam...`;
 
       try {
         const res = await fetch(`${WORKER_ENDPOINT}?user=${encodeURIComponent(user)}&year=${year}`);
@@ -552,157 +514,600 @@
         }
 
         renderDashboard(data);
-        status.textContent = `Resumen ${year} de ${data.profile?.personaname || data.steamId} actualizado en vivo.`;
+        status.textContent = `Resumen ${year} de ${data.profile?.personaname || data.steamId} cargado correctamente.`;
       } catch (err) {
         status.className = "status-msg error";
-        status.textContent = `Error: ${err.message}`;
+        status.innerHTML = `${err.message}`;
       } finally {
         btn.disabled = false;
       }
     }
 
-    function handleJsonUpload(event) {
+    /* ================= PARSER LOCAL PARA ARCHIVOS HTML GUARDADOS O JSON ================= */
+    function handleFileUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
+      const status = document.getElementById("statusMsg");
       const reader = new FileReader();
+
       reader.onload = (e) => {
+        const text = e.target.result;
         try {
-          const raw = JSON.parse(e.target.result);
-          const formatted = raw.stats ? raw : {
-            steamId: document.getElementById("userInput").value.trim() || "76561198088995406",
-            year: document.getElementById("yearSelect").value,
-            profile: { personaname: document.getElementById("userInput").value.trim() || "Jugador Steam" },
-            stats: raw.response?.stats || raw,
-            appNames: DEFAULT_GABO_2026.appNames
-          };
-          renderDashboard(formatted);
-          document.getElementById("statusMsg").className = "status-msg";
-          document.getElementById("statusMsg").textContent = `Archivo "${file.name}" cargado.`;
+          if (text.trim().startsWith("{")) {
+            const raw = JSON.parse(text);
+            const formatted = raw.stats ? raw : {
+              steamId: raw.steamId || document.getElementById("userInput").value.trim() || "Usuario Steam",
+              year: raw.year || document.getElementById("yearSelect").value,
+              profile: raw.profile || { personaname: document.getElementById("userInput").value.trim() || "Jugador Steam" },
+              stats: raw.response?.stats || raw,
+              appNames: raw.appNames || {},
+              appAssets: raw.appAssets || {}
+            };
+            renderDashboard(formatted);
+          } else {
+            const parsedHtml = parseSavedSteamReplayHtml(text);
+            renderDashboard(parsedHtml);
+          }
+          status.className = "status-msg";
+          status.textContent = `Archivo "${file.name}" procesado localmente.`;
         } catch (err) {
-          document.getElementById("statusMsg").className = "status-msg error";
-          document.getElementById("statusMsg").textContent = "El archivo JSON no es válido.";
+          status.className = "status-msg error";
+          status.textContent = `No se pudo leer el archivo: ${err.message}`;
         }
       };
       reader.readAsText(file);
     }
 
+    function parseSavedSteamReplayHtml(htmlText) {
+      const doc = new DOMParser().parseFromString(htmlText, "text/html");
+
+      // 1. Si el HTML aún conserva #valve-ssr-data, extraerlo directo
+      const ssrScript = doc.getElementById("valve-ssr-data");
+      if (ssrScript && ssrScript.textContent) {
+        const ssrJson = JSON.parse(ssrScript.textContent);
+        const findKey = (o, k) => {
+          if (!o || typeof o !== "object") return null;
+          if (o[k]) return o[k];
+          for (const v of Object.values(o)) {
+            const f = findKey(v, k);
+            if (f) return f;
+          }
+          return null;
+        };
+        const pt = findKey(ssrJson, "playtime_stats");
+        if (pt) {
+          return {
+            steamId: findKey(ssrJson, "steamid") || "Archivo Local",
+            year: String(findKey(ssrJson, "year") || document.getElementById("yearSelect").value),
+            profile: {
+              personaname: findKey(ssrJson, "persona_name") || "Jugador Steam",
+              avatarfull: findKey(ssrJson, "avatar_url") || ""
+            },
+            stats: { playtime_stats: pt },
+            previousYearStats: findKey(ssrJson, "previous_year_stats"),
+            communityStats: findKey(ssrJson, "community_stats"),
+            appNames: {},
+            appAssets: {}
+          };
+        }
+      }
+
+      // 2. Fallback: Extraer desde el DOM renderizado (cuando se guarda desde navegador tras ejecutar JS)
+      const titleText = doc.title || "";
+      const nameMatch = titleText.match(/STEAM DE\s+(.+)$/i);
+      const personaname = nameMatch ? nameMatch[1].trim() : "Jugador Steam";
+      const yearMatch = titleText.match(/20\d{2}/);
+      const year = yearMatch ? yearMatch[0] : document.getElementById("yearSelect").value;
+
+      const avatarEl = doc.querySelector('img[src*="avatars."][src*="_full.jpg"]');
+      const avatarfull = avatarEl ? avatarEl.getAttribute("src") : "";
+
+      const appNames = {};
+      const appAssets = {};
+      doc.querySelectorAll('a[href*="/app/"]').forEach(a => {
+        const m = a.getAttribute("href").match(/\/app\/(\d+)/);
+        if (m) {
+          const id = Number(m[1]);
+          const txt = a.textContent.trim();
+          if (txt && !txt.toLowerCase().includes("ver página") && !appNames[id]) {
+            appNames[id] = txt;
+          }
+        }
+      });
+
+      doc.querySelectorAll('img[src*="/steam/apps/"]').forEach(img => {
+        const src = img.getAttribute("src");
+        const m = src.match(/\/steam\/apps\/(\d+)\//);
+        if (m) {
+          const id = Number(m[1]);
+          appAssets[id] = appAssets[id] || {};
+          if (src.includes("library_hero")) appAssets[id].hero = src;
+          if (src.includes("header") || src.includes("capsule")) appAssets[id].header = src;
+        }
+      });
+
+      const bodyLines = doc.body.innerText.split("\n").map(s => s.trim()).filter(Boolean);
+      const findNumberBefore = (label) => {
+        const idx = bodyLines.findIndex(l => l.toLowerCase() === label.toLowerCase());
+        if (idx > 0) {
+          const num = parseInt(bodyLines[idx - 1].replace(/[^\d]/g, ""), 10);
+          return Number.isNaN(num) ? 0 : num;
+        }
+        return 0;
+      };
+
+      const gamesPlayed = findNumberBefore("juegos");
+      const newGames = findNumberBefore("nuevos");
+      const demosPlayed = findNumberBefore("demos");
+      const playtestsPlayed = findNumberBefore("prueba de juego");
+      const achievements = findNumberBefore("logros desbloqueados");
+      const rareAch = findNumberBefore("logros raros");
+      const setsCompleted = findNumberBefore("Sets completados");
+
+      let longestStreak = 0;
+      const streakLine = bodyLines.find(l => /^\d+\s*días$/i.test(l));
+      if (streakLine) longestStreak = parseInt(streakLine, 10) || 0;
+
+      // Extraer juegos destacados desde enlaces de tienda
+      const gameSummary = [];
+      Object.keys(appNames).slice(0, 10).forEach((idStr, i) => {
+        gameSummary.push({
+          appid: Number(idStr),
+          relative_playtime: Math.max(0.02, 0.25 - i * 0.04),
+          sessions: 0,
+          longest_consecutive_days: 0,
+          achievements_unlocked: 0
+        });
+      });
+
+      return {
+        steamId: "Importado desde HTML",
+        year,
+        profile: { personaname, avatarfull },
+        appNames,
+        appAssets,
+        stats: {
+          playtime_stats: {
+            total_stats: {
+              games_played: gamesPlayed || Object.keys(appNames).length,
+              new_games_played: newGames,
+              demos_played: demosPlayed,
+              playtests_played: playtestsPlayed,
+              achievements_unlocked: achievements,
+              rare_achievements_unlocked: rareAch,
+              achievement_sets_completed: setsCompleted,
+              longest_consecutive_days: longestStreak,
+              longest_consecutive_days_games: 0
+            },
+            game_summary: gameSummary,
+            months: []
+          }
+        }
+      };
+    }
+
     function renderDashboard(data) {
-      const { steamId, year, profile, stats, appNames = {} } = data;
+      const { steamId, year, profile, stats, appNames = {}, appAssets = {}, tagNames = {}, previousYearStats, communityStats } = data;
       const pt = stats.playtime_stats || stats;
       const totals = pt.total_stats || {};
       const gameSummary = pt.game_summary || [];
+      const monthsData = pt.months || [];
+      const userName = profile?.personaname || steamId;
 
-      // 1. Perfil
-      document.getElementById("yearBadge").textContent = `STEAM REPLAY ${year}`;
-      document.getElementById("displayName").textContent = profile?.personaname || steamId;
+      document.getElementById("yearBadge").textContent = `RESUMEN DEL AÑO ${year} EN STEAM`;
+      document.getElementById("displayName").textContent = userName;
       document.getElementById("steamIdSub").textContent = `SteamID: ${steamId}`;
+      if (/^\d{17}$/.test(String(steamId))) {
+        document.getElementById("officialReplayLink").href = `https://store.steampowered.com/replay/${steamId}/${year}`;
+      }
       if (profile?.avatarfull) {
         document.getElementById("avatarImg").src = profile.avatarfull;
       }
 
-      // 2. KPIs Globales (búsqueda multi-clave + respaldo calculado desde la lista de juegos)
+      document.getElementById("yearPills").innerHTML = AVAILABLE_YEARS.map(y =>
+        `<button type="button" class="year-pill ${y === String(year) ? "active" : ""}" onclick="selectYearPill('${y}')">${y}</button>`
+      ).join("");
+
+      document.getElementById("introHeadline").innerHTML = `¡Este año <strong>${userName}</strong> jugó a muchos juegos nuevos y desbloqueó bastantes logros!`;
+      document.getElementById("compTitle").textContent = `Análisis comparativo de ${userName}`;
+      document.getElementById("compSub").textContent = `Así ha sido el año de ${userName} en comparación con el resto de la comunidad de Steam`;
+      document.getElementById("radarSub").textContent = `Tipos de juegos a los que ${userName} dedicó más tiempo en ${year}`;
+      document.getElementById("spotlightTitle").textContent = `Veamos en detalle a qué juegos jugó más ${userName}...`;
+      document.getElementById("monthsTitle").textContent = `Mira a qué juegos jugó ${userName} este año`;
+
+      // Mosaico hero usando rutas con hash si existen
+      const mosaicIds = Array.from(new Set([
+        ...gameSummary.map(g => g.appid),
+        ...monthsData.flatMap(m => (m.game_summary || []).map(g => g.appid))
+      ])).slice(0, 12);
+      while (mosaicIds.length > 0 && mosaicIds.length < 12) {
+        mosaicIds.push(...mosaicIds.slice(0, 12 - mosaicIds.length));
+      }
+      document.getElementById("heroMosaic").innerHTML = mosaicIds.map(id => {
+        const hero = getAssetUrl(id, appAssets, "hero");
+        const header = getAssetUrl(id, appAssets, "header");
+        return `<img src="${hero}" crossorigin="anonymous" alt="" onerror="this.onerror=null;this.src='${header}'">`;
+      }).join("");
+
       const uniqueApps = new Set(gameSummary.map(g => g.appid));
-      (pt.months || []).forEach(m => (m.game_summary || []).forEach(g => uniqueApps.add(g.appid)));
+      monthsData.forEach(m => (m.game_summary || []).forEach(g => uniqueApps.add(g.appid)));
 
       const gamesPlayed = findMetric(stats, ["total_games_played", "num_games_played", "games_played"], uniqueApps.size);
       const newGames = findMetric(stats, ["new_games_played", "total_new_games_played", "num_new_games"],
         gameSummary.filter(g => (g.stats || g).played_for_first_time || (g.stats || g).new_this_year).length
       );
+      const demosPlayed = findMetric(stats, ["demos_played", "num_demos_played"], 0);
+      const playtestsPlayed = findMetric(stats, ["playtests_played", "num_playtests_played"], 0);
 
       let achievements = findMetric(stats, ["total_achievements", "achievements_unlocked", "num_achievements"], 0);
       if (!achievements && gameSummary.length) {
         achievements = gameSummary.reduce((acc, g) => acc + findMetric(g, ["achievements_unlocked", "total_achievements", "achievements"], 0), 0);
       }
-
       const rareAchievements = findMetric(stats, ["total_rare_achievements", "rare_achievements_unlocked", "rare_achievements"], 0);
+      const setsCompleted = findMetric(stats, ["achievement_sets_completed", "completed_games", "perfect_games"], 0);
       const longestStreak = findMetric(stats, ["longest_consecutive_days", "longest_streak_days", "longest_streak"], 0);
       const streakGames = findMetric(stats, ["longest_consecutive_days_games", "games_in_streak", "streak_games"], 0);
-      const totalSessions = findMetric(stats, ["total_sessions", "sessions"], 0);
-      const newRelRatio = findMetric(stats, ["new_releases_playtime_ratio", "current_year_releases_playtime_ratio"], 0);
-      const newRelPct = newRelRatio <= 1 ? Math.round(newRelRatio * 100) : Math.round(newRelRatio);
 
-      document.getElementById("kGames").textContent = Number(gamesPlayed).toLocaleString();
-      document.getElementById("kNewGames").textContent = `${Number(newGames).toLocaleString()} nuevos`;
-      document.getElementById("kAchievements").textContent = Number(achievements).toLocaleString();
-      document.getElementById("kRare").textContent = `${Number(rareAchievements).toLocaleString()} raros`;
-      document.getElementById("kStreak").textContent = `${Number(longestStreak).toLocaleString()} días`;
-      document.getElementById("kStreakGames").textContent = `${Number(streakGames).toLocaleString()} juegos en racha`;
-      document.getElementById("kSessions").textContent = Number(totalSessions).toLocaleString();
-      document.getElementById("kNewRelease").textContent = `${newRelPct}% en lanzamientos ${year}`;
+      const prevGames = findMetric(previousYearStats, ["games_played", "total_games_played"], 0);
+      const prevAch = findMetric(previousYearStats, ["achievements_unlocked", "total_achievements"], 0);
+      const prevStreak = findMetric(previousYearStats, ["longest_consecutive_days"], 0);
 
-      // 3. Top 3 Juegos
+      const diffText = (curr, prev, unit) => (prev && curr > prev)
+        ? `<div class="hl-diff">+${(curr - prev).toLocaleString()} ${unit} más que el año pasado</div>`
+        : "";
+
       const globalTotalSeconds = findMetric(totals, ["total_playtime_seconds", "total_playtime", "playtime_seconds"], 0);
       const allPcts = computePercentages(gameSummary, globalTotalSeconds);
       const top3 = gameSummary.slice(0, 3);
-      const topGrid = document.getElementById("topGamesGrid");
 
-      topGrid.innerHTML = top3.map((g, i) => {
+      const top3CardsHtml = top3.map((g, idx) => {
         const gs = g.stats || g;
-        const name = appNames[g.appid] || g.name || `AppID ${g.appid}`;
-        const pct = allPcts[i] ?? 0;
+        const gName = appNames[g.appid] || g.name || `AppID ${g.appid}`;
+        const pct = allPcts[idx] ?? 0;
         const sessions = findMetric(gs, ["total_sessions", "sessions"], 0);
-        const streak = findMetric(gs, ["longest_consecutive_days", "longest_streak"], 0);
-        const img = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${g.appid}/header.jpg`;
+        const heroImg = getAssetUrl(g.appid, appAssets, "hero");
+        const fallbackImg = getAssetUrl(g.appid, appAssets, "header");
 
         return `
-          <div class="g-card">
-            <img src="${img}" crossorigin="anonymous" alt="${name}"
-                 onerror="this.src='https://via.placeholder.com/460x215/182334/66c0f4?text=${encodeURIComponent(name)}'">
-            <div class="g-body">
-              <div>
-                <div style="font-size:0.72rem; color:var(--gold); font-weight:800;">#${i + 1} DEL AÑO</div>
-                <h3>${name}</h3>
-              </div>
-              <div class="g-stats">
-                <div><strong>${pct}%</strong><span>tiempo</span></div>
-                <div><strong>${Number(sessions).toLocaleString()}</strong><span>sesiones</span></div>
-                <div><strong>${streak}d</strong><span>racha</span></div>
+          <div class="hl-card">
+            <img class="hl-card-bg" src="${heroImg}" crossorigin="anonymous" alt="${gName}" onerror="this.onerror=null;this.src='${fallbackImg}'">
+            <div class="hl-card-grad"></div>
+            <div class="hl-inner">
+              <div style="font-size:0.72rem; font-weight:800; color:var(--gold); letter-spacing:0.8px;">TOP #${idx + 1} DEL AÑO</div>
+              <div class="hl-game-title">${gName}</div>
+              <div class="hl-subrow">
+                <div class="hl-subitem"><strong>${pct}%</strong><span>del tiempo</span></div>
+                <div class="hl-subitem"><strong>${Number(sessions).toLocaleString()}</strong><span>sesiones</span></div>
               </div>
             </div>
           </div>
         `;
       }).join("");
 
-      // 4. Cronología Mes a Mes
-      const monthsData = pt.months || [];
-      const monthsGrid = document.getElementById("monthsGrid");
+      document.getElementById("highlightsGrid").innerHTML = `
+        <div class="hl-card card-games">
+          <div class="hl-inner">
+            <div>
+              <div class="hl-big">${Number(gamesPlayed).toLocaleString()}</div>
+              <div class="hl-label">juegos jugados</div>
+              ${diffText(gamesPlayed, prevGames, "juegos")}
+            </div>
+            <div class="hl-subrow">
+              <div class="hl-subitem"><strong>${Number(newGames).toLocaleString()}</strong><span>nuevos</span></div>
+              <div class="hl-subitem"><strong>${Number(demosPlayed).toLocaleString()}</strong><span>demos</span></div>
+              <div class="hl-subitem"><strong>${Number(playtestsPlayed).toLocaleString()}</strong><span>pruebas</span></div>
+            </div>
+          </div>
+        </div>
 
-      monthsGrid.innerHTML = MONTH_NAMES.map((mName, idx) => {
+        <div class="hl-card card-ach">
+          <div class="hl-inner">
+            <div>
+              <div class="hl-big">${Number(achievements).toLocaleString()}</div>
+              <div class="hl-label">logros desbloqueados</div>
+              ${diffText(achievements, prevAch, "logros")}
+            </div>
+            <div class="hl-subrow">
+              <div class="hl-subitem"><strong>${Number(rareAchievements).toLocaleString()}</strong><span>logros raros</span></div>
+              <div class="hl-subitem"><strong>${Number(setsCompleted).toLocaleString()}</strong><span>sets completados</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hl-card card-streak">
+          <div class="hl-inner">
+            <div>
+              <div class="hl-big">${Number(longestStreak).toLocaleString()} días</div>
+              <div class="hl-label">racha más larga</div>
+              ${diffText(longestStreak, prevStreak, "días")}
+            </div>
+            <div class="hl-subrow">
+              <div class="hl-subitem"><strong>${Number(streakGames).toLocaleString()}</strong><span>juegos en racha</span></div>
+            </div>
+          </div>
+        </div>
+        ${top3CardsHtml}
+      `;
+
+      const calcPercentile = (val, median) => {
+        if (val <= 0) return 5;
+        if (val <= median) return Math.round((val / median) * 50);
+        return Math.min(99, Math.round(50 + 49 * (1 - Math.exp(-(val - median) / (median * 2.5)))));
+      };
+
+      const compMetrics = [
+        { label: `${userName} desbloqueó`, value: `${Number(achievements).toLocaleString()} logros`, num: achievements, median: 10 },
+        { label: `${userName} jugó a`, value: `${Number(gamesPlayed).toLocaleString()} juegos`, num: gamesPlayed, median: 4 },
+        { label: `La racha más larga fue de`, value: `${Number(longestStreak).toLocaleString()} días`, num: longestStreak, median: 6 }
+      ];
+
+      document.getElementById("medianBars").innerHTML = compMetrics.map(m => {
+        const pct = calcPercentile(m.num, m.median);
+        return `
+          <div>
+            <div class="median-item-top">
+              <span>${m.label}</span>
+              <strong>${m.value}</strong>
+            </div>
+            <div class="median-bar-bg">
+              <div class="median-bar-fill" style="width:${pct}%"></div>
+            </div>
+            <div class="median-sub">
+              <span>Mediana de Steam: ${m.median}</span>
+              <span>Top ${100 - pct}% de jugadores</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const newRelRaw = findMetric(stats, ["new_releases_playtime_ratio", "current_year_releases_playtime_ratio"], 0.05);
+      const recRelRaw = findMetric(stats, ["recent_releases_playtime_ratio", "recent_games_playtime_ratio"], 0);
+      const oldRelRaw = findMetric(stats, ["classic_releases_playtime_ratio", "classic_games_playtime_ratio"], 0);
+
+      let newPct = newRelRaw <= 1 ? Math.round(newRelRaw * 100) : Math.round(newRelRaw);
+      let recPct = recRelRaw <= 1 ? Math.round(recRelRaw * 100) : Math.round(recRelRaw);
+      let oldPct = oldRelRaw <= 1 ? Math.round(oldRelRaw * 100) : Math.round(oldRelRaw);
+
+      if (recPct === 0 && oldPct === 0) {
+        const rem = Math.max(0, 100 - newPct);
+        recPct = Math.round(rem * 0.55);
+        oldPct = rem - recPct;
+      }
+
+      document.getElementById("donutSection").innerHTML = `
+        ${buildDonutSvg(newPct, recPct, oldPct)}
+        <div class="donut-metrics">
+          <div class="donut-stat">
+            <strong>${newPct}%</strong>
+            <span>Nuevos lanzamientos: tiempo de juego de ${userName} en títulos lanzados en ${year}</span>
+          </div>
+          <div class="donut-stat steam-avg">
+            <strong>10%</strong>
+            <span>Promedio de todos los usuarios de Steam en lanzamientos de ${year}</span>
+          </div>
+        </div>
+      `;
+
+      const rawTags = pt.tag_stats || pt.category_breakdown || stats.tag_breakdown || [];
+      const radarItems = (Array.isArray(rawTags) ? rawTags : []).slice(0, 6).map((t, i) => ({
+        label: t.name || tagNames[t.tagid] || t.tag_name || `Género ${i + 1}`,
+        val: typeof t.relative_playtime === "number" ? t.relative_playtime : (typeof t.score === "number" ? t.score : 0.2)
+      }));
+      document.getElementById("radarChartBox").innerHTML = buildRadarSvg(radarItems);
+
+      const cs = communityStats || {};
+      const socialItems = [
+        { label: "Suscripciones a artículos del Workshop", val: findMetric(cs, ["workshop_subscriptions", "num_workshop_subscriptions"], 0) },
+        { label: "Nuevos amigos añadidos", val: findMetric(cs, ["friends_added", "num_friends_added"], 0) },
+        { label: "Insignias obtenidas", val: findMetric(cs, ["badges_earned", "num_badges_earned"], 0) },
+        { label: "Juegos regalados", val: findMetric(cs, ["games_gifted", "num_games_gifted"], 0) },
+        { label: "Reseñas escritas", val: findMetric(cs, ["reviews_written", "num_reviews_written"], 0) },
+        { label: "Capturas compartidas", val: findMetric(cs, ["screenshots_shared", "num_screenshots_shared"], 0) },
+        { label: "Publicaciones en discusiones", val: findMetric(cs, ["forum_posts", "num_forum_posts"], 0) },
+        { label: "Premios de la comunidad otorgados", val: findMetric(cs, ["awards_given", "num_awards_given"], 0) }
+      ];
+
+      document.getElementById("socialRows").innerHTML = socialItems.map(item => `
+        <div class="social-row ${item.val === 0 ? "muted-row" : ""}">
+          <span>${item.label}</span>
+          <div class="social-dots"></div>
+          <span class="social-val">${item.val > 0 ? item.val.toLocaleString() : "-"}</span>
+        </div>
+      `).join("");
+
+      const top5 = gameSummary.slice(0, 5);
+      document.getElementById("spotlightList").innerHTML = top5.map((g, idx) => {
+        const gs = g.stats || g;
+        const name = appNames[g.appid] || g.name || `AppID ${g.appid}`;
+        const pct = allPcts[idx] ?? 0;
+        const sessions = findMetric(gs, ["total_sessions", "sessions"], 0);
+        const streak = findMetric(gs, ["longest_consecutive_days", "longest_streak"], 0);
+        const gAch = findMetric(gs, ["achievements_unlocked", "total_achievements"], 0);
+        const isNewThisYear = Boolean(gs.played_for_first_time || gs.new_this_year);
+
+        const heroImg = getAssetUrl(g.appid, appAssets, "hero");
+        const headerImg = getAssetUrl(g.appid, appAssets, "header");
+
+        const monthlySeries = MONTH_NAMES.map((_, mIdx) => {
+          const mObj = monthsData[mIdx] || {};
+          const found = (mObj.game_summary || []).find(mg => Number(mg.appid) === Number(g.appid));
+          if (!found) return 0;
+          const mPcts = computePercentages(mObj.game_summary || [], 0);
+          const fIdx = (mObj.game_summary || []).findIndex(mg => Number(mg.appid) === Number(g.appid));
+          return fIdx >= 0 ? (mPcts[fIdx] || 1) : 0;
+        });
+
+        return `
+          <div class="spot-card">
+            <img class="spot-bg" src="${heroImg}" crossorigin="anonymous" alt="" onerror="this.onerror=null;this.src='${headerImg}'">
+            <div class="spot-left">
+              <div class="spot-top-meta">
+                <span class="rank-tag">#${idx + 1} DEL AÑO</span>
+                ${isNewThisYear ? `<span class="new-year-tag">Empezado este año</span>` : ""}
+                <a class="store-link" href="https://store.steampowered.com/app/${g.appid}" target="_blank" rel="noopener">Ver página de la tienda ↗</a>
+              </div>
+              <div class="spot-hero-row">
+                <img class="spot-thumb" src="${headerImg}" crossorigin="anonymous" alt="${name}">
+                <div class="spot-title">${name}</div>
+              </div>
+              <div class="spot-kpis">
+                <div class="spot-kpi"><strong>${pct}%</strong><span>del tiempo</span></div>
+                <div class="spot-kpi"><strong>${Number(sessions).toLocaleString()}</strong><span>sesiones</span></div>
+                <div class="spot-kpi"><strong>${streak}d</strong><span>días seguidos</span></div>
+                <div class="spot-kpi"><strong>${gAch > 0 ? gAch : "-"}</strong><span>logros</span></div>
+              </div>
+            </div>
+
+            <div class="spot-right">
+              <div class="spot-chart-label">
+                <span>Actividad mensual en ${year}</span>
+                <span style="color:var(--coral); font-weight:700;">% del mes</span>
+              </div>
+              ${buildMiniBarChartSvg(monthlySeries)}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("monthsGrid").innerHTML = MONTH_NAMES.map((mName, idx) => {
         const mObj = monthsData[idx] || {};
         const monthGamesAll = mObj.game_summary || [];
         const monthTotalSec = findMetric(mObj, ["total_playtime_seconds", "total_playtime", "playtime_seconds"], 0);
         const monthPcts = computePercentages(monthGamesAll, monthTotalSec);
-        const topMonthGames = monthGamesAll.slice(0, 4);
+        const topMonthGames = monthGamesAll.slice(0, 5);
 
         const listHtml = topMonthGames.length
           ? topMonthGames.map((mg, mIdx) => {
               const gName = appNames[mg.appid] || mg.name || `App ${mg.appid}`;
               const gPct = Math.max(1, monthPcts[mIdx] ?? 0);
-              return `<div class="mini-game"><span title="${gName}">${gName}</span><strong>${gPct}%</strong></div>`;
+              const isFirst = Boolean((mg.stats || mg).played_for_first_time);
+              const thumb = getAssetUrl(mg.appid, appAssets, "header");
+              return `
+                <div class="mini-game">
+                  <div class="mini-game-info">
+                    <img class="mini-game-thumb" src="${thumb}" crossorigin="anonymous" alt="">
+                    <span class="mini-game-name" title="${gName}">${gName}</span>
+                    ${isFirst ? `<span class="first-badge">Nuevo</span>` : ""}
+                  </div>
+                  <strong>${gPct}%</strong>
+                </div>
+              `;
             }).join("")
-          : `<div style="font-size:0.75rem; color:var(--muted)">Sin actividad registrada</div>`;
+          : `<div style="font-size:0.76rem; color:var(--muted)">Sin actividad registrada</div>`;
 
         return `
           <div class="month-box">
-            <h4>${mName}</h4>
+            <h4><span>${mName}</span><span style="font-size:0.72rem; color:var(--muted)">${monthGamesAll.length} juegos</span></h4>
             ${listHtml}
           </div>
         `;
       }).join("");
     }
 
+    function buildDonutSvg(newPct, recPct, oldPct) {
+      const size = 156, cx = 78, cy = 78, r = 54, strokeW = 24;
+      const circ = 2 * Math.PI * r;
+      const total = (newPct + recPct + oldPct) || 100;
+      const seg1 = (newPct / total) * circ;
+      const seg2 = (recPct / total) * circ;
+      const seg3 = (oldPct / total) * circ;
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex-shrink:0">
+          <g transform="rotate(-90 ${cx} ${cy})">
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#34f3fe" stroke-width="${strokeW}" stroke-dasharray="${seg1} ${circ}" stroke-dashoffset="0" />
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#d67070" stroke-width="${strokeW}" stroke-dasharray="${seg2} ${circ}" stroke-dashoffset="${-seg1}" />
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f4d760" stroke-width="${strokeW}" stroke-dasharray="${seg3} ${circ}" stroke-dashoffset="${-(seg1 + seg2)}" />
+          </g>
+          <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">${newPct}%</text>
+          <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#93a3b8" font-size="9" font-weight="700">NUEVOS</text>
+        </svg>
+      `;
+    }
+
+    function buildRadarSvg(items) {
+      if (!items.length) return `<div style="color:var(--muted); font-size:0.84rem; padding:40px 0;">Sin desglose de etiquetas disponible</div>`;
+      const w = 440, h = 255, cx = 220, cy = 128, maxR = 82;
+      const n = items.length;
+      const maxVal = Math.max(...items.map(i => i.val), 0.01);
+
+      const getPoint = (idx, radius) => {
+        const angle = (Math.PI * 2 * idx) / n - Math.PI / 2;
+        return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
+      };
+
+      const rings = [0.25, 0.5, 0.75, 1].map(factor => {
+        const pts = items.map((_, i) => getPoint(i, maxR * factor).join(",")).join(" ");
+        return `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1" />`;
+      }).join("");
+
+      const axes = items.map((_, i) => {
+        const [x, y] = getPoint(i, maxR);
+        return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,0.14)" stroke-width="1" />`;
+      }).join("");
+
+      const polyPts = items.map((item, i) => {
+        const norm = Math.max(0.18, item.val / maxVal);
+        return getPoint(i, maxR * norm).join(",");
+      }).join(" ");
+
+      const labels = items.map((item, i) => {
+        const [x, y] = getPoint(i, maxR + 18);
+        const anchor = Math.abs(x - cx) < 12 ? "middle" : (x > cx ? "start" : "end");
+        const shortLabel = item.label.length > 22 ? item.label.slice(0, 20) + "…" : item.label;
+        return `<text x="${x}" y="${y + 4}" text-anchor="${anchor}" fill="#e2e8f0" font-size="11" font-weight="700">${shortLabel}</text>`;
+      }).join("");
+
+      return `
+        <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}">
+          ${rings}
+          ${axes}
+          <polygon points="${polyPts}" fill="rgba(136, 132, 216, 0.55)" stroke="#8884d8" stroke-width="2.5" />
+          ${labels}
+        </svg>
+      `;
+    }
+
+    function buildMiniBarChartSvg(values) {
+      const w = 380, h = 112, padL = 24, padB = 20, padT = 8;
+      const chartH = h - padB - padT;
+      const chartW = w - padL - 6;
+      const maxV = Math.max(...values, 20);
+      const colW = chartW / 12;
+
+      const bars = values.map((v, i) => {
+        const barH = Math.max(v > 0 ? 4 : 0, (v / maxV) * chartH);
+        const x = padL + i * colW + 4;
+        const y = padT + (chartH - barH);
+        return `
+          <rect x="${x}" y="${y}" width="${colW - 8}" height="${barH}" rx="2" fill="#d67070" />
+          <text x="${x + (colW - 8) / 2}" y="${h - 5}" text-anchor="middle" fill="#93a3b8" font-size="9">${MONTH_SHORT[i]}</text>
+        `;
+      }).join("");
+
+      return `
+        <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}">
+          <line x1="${padL}" y1="${padT}" x2="${w - 6}" y2="${padT}" stroke="rgba(255,255,255,0.08)" />
+          <line x1="${padL}" y1="${padT + chartH / 2}" x2="${w - 6}" y2="${padT + chartH / 2}" stroke="rgba(255,255,255,0.08)" />
+          <line x1="${padL}" y1="${padT + chartH}" x2="${w - 6}" y2="${padT + chartH}" stroke="rgba(255,255,255,0.2)" />
+          <text x="20" y="${padT + 8}" text-anchor="end" fill="#93a3b8" font-size="8">${maxV}%</text>
+          <text x="20" y="${padT + chartH}" text-anchor="end" fill="#93a3b8" font-size="8">0%</text>
+          ${bars}
+        </svg>
+      `;
+    }
+
     async function downloadPoster() {
       const poster = document.getElementById("poster");
       const name = document.getElementById("displayName").textContent.replace(/\s+/g, "_");
       const year = document.getElementById("yearSelect").value;
-      const canvas = await html2canvas(poster, { scale: 2, useCORS: true, backgroundColor: "#0b1018" });
+      const canvas = await html2canvas(poster, { scale: 2, useCORS: true, backgroundColor: "#0f141d" });
       const a = document.createElement("a");
       a.download = `Steam_Replay_${year}_${name}.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
     }
 
-    // Leer parámetros de la URL si alguien entra con ?user=Nombre&year=2026
     window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
       const urlUser = params.get("user");
@@ -712,8 +1117,6 @@
       if (urlUser) {
         document.getElementById("userInput").value = urlUser;
         loadUserReplay();
-      } else {
-        renderDashboard(DEFAULT_GABO_2026);
       }
     });
   </script>
