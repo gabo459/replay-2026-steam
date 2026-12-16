@@ -351,7 +351,7 @@
   <div class="modal-backdrop" id="jsonModal" onclick="if(event.target===this) closeJsonModal()">
     <div class="modal-card">
       <div class="modal-head">
-        <strong>Detalle JSON de subobjetos de Steam</strong>
+        <strong>Detalle JSON de Steam</strong>
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn-sec" onclick="copyDebugJson()">Copiar JSON</button>
           <button type="button" onclick="closeJsonModal()">Cerrar ✕</button>
@@ -442,7 +442,7 @@
       <div>
         <div class="sec-header">
           <h2 id="spotlightTitle">Juegos más jugados en detalle</h2>
-          <p>Desglose de sesiones, rachas, logros y distribución mensual</p>
+          <p>Desglose de sesiones, rachas, horas y distribución mensual</p>
         </div>
         <div class="spotlight-list" id="spotlightList"></div>
       </div>
@@ -473,20 +473,7 @@
     function openJsonModal() {
       const modal = document.getElementById("jsonModal");
       const box = document.getElementById("debugBox");
-      if (lastPayload) {
-        const pt = lastPayload.stats?.playtime_stats || {};
-        box.textContent = JSON.stringify({
-          summary_stats: pt.summary_stats || null,
-          playtime_streak: pt.playtime_streak || null,
-          tag_stats: pt.tag_stats || null,
-          by_numbers: pt.by_numbers || null,
-          substantial: pt.substantial || null,
-          sample_games_entry: Array.isArray(pt.games) ? pt.games.slice(0, 2) : pt.games,
-          sample_game_rankings: Array.isArray(pt.game_rankings) ? pt.game_rankings.slice(0, 2) : pt.game_rankings
-        }, null, 2);
-      } else {
-        box.textContent = "Aún no hay datos cargados.";
-      }
+      box.textContent = lastPayload ? JSON.stringify(lastPayload, null, 2) : "Aún no hay datos cargados.";
       modal.classList.add("open");
     }
 
@@ -526,7 +513,6 @@
       return fallback;
     }
 
-    // Valor numérico de tiempo (usa basis points x100 y segundos reales de Steam)
     function extractRawTime(obj, isMonthly = false) {
       if (!obj || typeof obj !== "object") return 0;
 
@@ -566,45 +552,7 @@
       return { pct: 0, label: "0%" };
     }
 
-    function findTagArray(obj, depth = 0) {
-      if (!obj || typeof obj !== "object" || depth > 5) return [];
-      if (Array.isArray(obj) && obj.length > 0 && typeof obj[0] === "object") {
-        if ("tagid" in obj[0] || "tag_id" in obj[0] || "categoryid" in obj[0]) return obj;
-      }
-      for (const [k, v] of Object.entries(obj)) {
-        if (Array.isArray(v) && v.length > 0 && (k.includes("tag") || k.includes("category") || k.includes("genre"))) {
-          return v;
-        }
-        if (v && typeof v === "object") {
-          const found = findTagArray(v, depth + 1);
-          if (found.length) return found;
-        }
-      }
-      return [];
-    }
-
     function computeReleaseBreakdown(pt, yearNum) {
-      const summaryStats = pt.summary_stats || {};
-      const substantial = pt.substantial || {};
-      const explicitNew = findMetric(summaryStats, ["new_releases_playtime_percentagex100", "current_year_releases_percentagex100"],
-        findMetric(substantial, ["new_releases_playtime_percentagex100"], null)
-      );
-      const explicitRec = findMetric(summaryStats, ["recent_releases_playtime_percentagex100", "recent_games_percentagex100"],
-        findMetric(substantial, ["recent_releases_playtime_percentagex100"], null)
-      );
-      const explicitOld = findMetric(summaryStats, ["classic_releases_playtime_percentagex100", "classic_games_percentagex100"],
-        findMetric(substantial, ["classic_releases_playtime_percentagex100"], null)
-      );
-
-      if (explicitNew !== null && (explicitRec !== null || explicitOld !== null)) {
-        return {
-          newPct: Math.round(explicitNew / 100),
-          recPct: Math.round((explicitRec || 0) / 100),
-          oldPct: Math.round((explicitOld || 0) / 100)
-        };
-      }
-
-      // Cálculo exacto ponderado por tiempo de juego usando rtime_release_date de cada juego
       let newWeight = 0, recWeight = 0, oldWeight = 0;
       (pt.game_summary || []).forEach(g => {
         const w = Number(g.total_playtime_percentagex100 || 0);
@@ -774,18 +722,13 @@
       const streakObj = pt.playtime_streak || {};
       const byNumbers = pt.by_numbers || {};
 
-      // Mapas auxiliares por appid desde pt.games, pt.game_rankings y suma de segundos mensuales
+      // Mapas auxiliares por appid desde pt.games y suma de segundos mensuales
       const gameExtraMap = {};
-      const mergeExtra = (arr) => {
-        if (!Array.isArray(arr)) return;
-        arr.forEach(item => {
-          if (item && item.appid) {
-            gameExtraMap[item.appid] = { ...(gameExtraMap[item.appid] || {}), ...item };
-          }
+      if (Array.isArray(pt.games)) {
+        pt.games.forEach(item => {
+          if (item && item.appid) gameExtraMap[item.appid] = item;
         });
-      };
-      mergeExtra(pt.games);
-      mergeExtra(pt.game_rankings);
+      }
 
       const totalSecondsByApp = {};
       const monthsByCalendarIdx = Array.from({ length: 12 }, () => null);
@@ -836,7 +779,6 @@
       document.getElementById("spotlightTitle").textContent = `Veamos en detalle a qué juegos jugó más ${userName}...`;
       document.getElementById("monthsTitle").textContent = `Mira a qué juegos jugó ${userName} este año`;
 
-      // Mosaico de fondo con los juegos más jugados
       const mosaicIds = Array.from(new Set(sortedGames.map(g => g.appid))).slice(0, 12);
       while (mosaicIds.length > 0 && mosaicIds.length < 12) {
         mosaicIds.push(...mosaicIds.slice(0, 12 - mosaicIds.length));
@@ -860,20 +802,15 @@
         ? pt.playtests_played.length
         : findMetric(summaryStats, ["playtests_played", "num_playtests_played"], sortedGames.filter(g => Boolean(g.playtest)).length);
 
-      let achievements = findMetric(summaryStats, ["total_achievements", "achievements_unlocked", "num_achievements", "achievements"], 0);
-      if (!achievements && Object.keys(gameExtraMap).length) {
-        achievements = Object.values(gameExtraMap).reduce((acc, g) => acc + findMetric(g, ["achievements_unlocked", "total_achievements", "achievements", "num_achievements"], 0), 0);
-      }
+      const achievements = findMetric(summaryStats, ["total_achievements", "achievements_unlocked", "num_achievements"], 0);
       const rareAchievements = findMetric(summaryStats, ["total_rare_achievements", "rare_achievements_unlocked", "rare_achievements"], 0);
-      const setsCompleted = findMetric(summaryStats, ["achievement_sets_completed", "completed_games", "perfect_games", "num_games_completed"], 0);
+      const setsCompleted = findMetric(summaryStats, ["achievement_sets_completed", "completed_games", "perfect_games"], 0);
 
-      const longestStreak = findMetric(streakObj, ["longest_consecutive_days", "consecutive_days", "streak_days", "days"],
-        findMetric(summaryStats, ["longest_consecutive_days", "longest_streak_days"], 0)
-      );
-      const streakGames = Array.isArray(streakObj.games)
-        ? streakObj.games.length
-        : findMetric(streakObj, ["num_games", "games_played", "longest_consecutive_days_games"], 0);
-      const totalSessions = Number(totals.total_sessions || findMetric(summaryStats, ["total_sessions", "num_sessions"], 0));
+      const longestStreak = findMetric(streakObj, ["longest_consecutive_days", "consecutive_days", "streak_days"], 0);
+      const streakGames = Array.isArray(streakObj.streak_games)
+        ? streakObj.streak_games.length
+        : (Array.isArray(streakObj.games) ? streakObj.games.length : 0);
+      const totalSessions = Number(totals.total_sessions || 0);
 
       const prevGames = findMetric(previousYearStats, ["games_played", "total_games_played"], 0);
       const prevAch = findMetric(previousYearStats, ["achievements_unlocked", "total_achievements"], 0);
@@ -883,16 +820,15 @@
         ? `<div class="hl-diff">+${(curr - prev).toLocaleString()} ${unit} más que el año pasado</div>`
         : "";
 
-      // Top 3 juegos más jugados del año
       const top3 = sortedGames.slice(0, 3);
       const top3CardsHtml = top3.map((g, idx) => {
         const extra = gameExtraMap[g.appid] || {};
         const gName = appNames[g.appid] || g.name || `AppID ${g.appid}`;
         const pctInfo = formatPctFromBasis(g.total_playtime_percentagex100, (g.total_sessions || 0) > 0);
         const sessions = Number(g.total_sessions || 0);
-        const streak = findMetric(extra, ["longest_streak", "longest_consecutive_days", "consecutive_days", "max_consecutive_days"], 0);
-        const hrs = totalSecondsByApp[g.appid] ? `${Math.round(totalSecondsByApp[g.appid] / 3600)}h` : `${streak}d`;
-        const thirdLabel = streak > 0 ? "racha" : (totalSecondsByApp[g.appid] ? "jugadas" : "racha");
+        const streak = findMetric(extra, ["longest_consecutive_days", "longest_streak", "consecutive_days"], 0);
+        const sec = Number(extra.stats?.total_playtime_seconds || totalSecondsByApp[g.appid] || 0);
+        const hrs = sec > 0 ? `${Math.round(sec / 3600)}h` : "-";
         const heroImg = getAssetUrl(g.appid, appAssets, "hero");
         const fallbackImg = getAssetUrl(g.appid, appAssets, "header");
 
@@ -906,7 +842,7 @@
               <div class="hl-subrow">
                 <div class="hl-subitem"><strong>${pctInfo.label}</strong><span>del tiempo</span></div>
                 <div class="hl-subitem"><strong>${sessions.toLocaleString()}</strong><span>sesiones</span></div>
-                <div class="hl-subitem"><strong>${streak > 0 ? streak + 'd' : hrs}</strong><span>${thirdLabel}</span></div>
+                <div class="hl-subitem"><strong>${streak > 0 ? streak + 'd' : hrs}</strong><span>${streak > 0 ? 'racha' : 'horas'}</span></div>
               </div>
             </div>
           </div>
@@ -959,37 +895,53 @@
         ${top3CardsHtml}
       `;
 
-      // Análisis comparativo
+      // Análisis comparativo con percentiles y medianas oficiales de by_numbers
       const calcPercentile = (val, median) => {
         if (val <= 0) return 5;
         if (val <= median) return Math.round((val / median) * 50);
         return Math.min(99, Math.round(50 + 49 * (1 - Math.exp(-(val - median) / (median * 2.5)))));
       };
 
+      const achMed = Number(byNumbers.achievements_avg || 10);
+      const gamesMed = Number(byNumbers.games_played_avg || 4);
+      const streakMed = Number(byNumbers.game_streak_avg || 6);
+
       const compMetrics = [
-        { label: `${userName} desbloqueó`, value: `${Number(achievements).toLocaleString()} logros`, num: achievements, median: 10 },
-        { label: `${userName} jugó a`, value: `${Number(gamesPlayed).toLocaleString()} juegos`, num: gamesPlayed, median: 4 },
-        { label: `La racha más larga fue de`, value: `${Number(longestStreak).toLocaleString()} días`, num: longestStreak, median: 6 }
+        {
+          label: `${userName} desbloqueó`,
+          value: `${Number(achievements).toLocaleString()} logros`,
+          pct: Number(byNumbers.achievements_pct || calcPercentile(achievements, achMed)),
+          median: achMed
+        },
+        {
+          label: `${userName} jugó a`,
+          value: `${Number(gamesPlayed).toLocaleString()} juegos`,
+          pct: Number(byNumbers.games_played_pct || calcPercentile(gamesPlayed, gamesMed)),
+          median: gamesMed
+        },
+        {
+          label: `La racha más larga fue de`,
+          value: `${Number(longestStreak).toLocaleString()} días`,
+          pct: Number(byNumbers.game_streak_pct || calcPercentile(longestStreak, streakMed)),
+          median: streakMed
+        }
       ];
 
-      document.getElementById("medianBars").innerHTML = compMetrics.map(m => {
-        const pct = calcPercentile(m.num, m.median);
-        return `
-          <div>
-            <div class="median-item-top">
-              <span>${m.label}</span>
-              <strong>${m.value}</strong>
-            </div>
-            <div class="median-bar-bg">
-              <div class="median-bar-fill" style="width:${pct}%"></div>
-            </div>
-            <div class="median-sub">
-              <span>Mediana de Steam: ${m.median}</span>
-              <span>Top ${100 - pct}% de jugadores</span>
-            </div>
+      document.getElementById("medianBars").innerHTML = compMetrics.map(m => `
+        <div>
+          <div class="median-item-top">
+            <span>${m.label}</span>
+            <strong>${m.value}</strong>
           </div>
-        `;
-      }).join("");
+          <div class="median-bar-bg">
+            <div class="median-bar-fill" style="width:${m.pct}%"></div>
+          </div>
+          <div class="median-sub">
+            <span>Mediana de Steam: ${m.median}</span>
+            <span>Top ${Math.max(1, 100 - m.pct)}% de jugadores</span>
+          </div>
+        </div>
+      `).join("");
 
       const { newPct, recPct, oldPct } = computeReleaseBreakdown(pt, Number(year));
       document.getElementById("donutSection").innerHTML = `
@@ -1006,13 +958,13 @@
         </div>
       `;
 
-      // Gráfico de radar (tag_stats)
-      const rawTags = findTagArray(pt.tag_stats || stats);
+      // Gráfico de radar usando tag_weight real de tag_stats.stats
+      const rawTags = Array.isArray(pt.tag_stats?.stats) ? pt.tag_stats.stats : [];
       const radarItems = rawTags.slice(0, 6).map((t, i) => {
-        const tid = t.tagid ?? t.tag_id ?? t.categoryid;
+        const tid = t.tag_id ?? t.tagid;
         return {
-          label: t.name || tagNames[tid] || t.tag_name || t.localized_name || `Género #${tid || i + 1}`,
-          val: Number(t.total_playtime_percentagex100 ?? t.relative_playtime_percentagex100 ?? t.total_playtime_seconds ?? t.score ?? 10)
+          label: t.name || tagNames[tid] || `Género #${tid || i + 1}`,
+          val: Number(t.tag_weight ?? t.total_playtime_percentagex100 ?? 1)
         };
       });
       document.getElementById("radarChartBox").innerHTML = buildRadarSvg(radarItems);
@@ -1020,16 +972,16 @@
       // En cifras (by_numbers)
       const csRoot = { ...summaryStats, ...byNumbers, ...(communityStats || {}) };
       const socialItems = [
-        { label: "Suscripciones a artículos del Workshop", val: findMetric(csRoot, ["workshop_subscriptions", "num_workshop_subscriptions", "subscribed_workshop_items"], 0) },
-        { label: "Nuevos amigos añadidos", val: findMetric(csRoot, ["friends_added", "num_friends_added", "new_friends"], 0) },
-        { label: "Insignias obtenidas", val: findMetric(csRoot, ["badges_earned", "num_badges_earned", "badges"], 0) },
-        { label: "Juegos regalados", val: findMetric(csRoot, ["games_gifted", "num_games_gifted", "gifts_sent"], 0) },
-        { label: "Reseñas escritas", val: findMetric(csRoot, ["reviews_written", "num_reviews_written", "reviews"], 0) },
-        { label: "Capturas compartidas", val: findMetric(csRoot, ["screenshots_shared", "num_screenshots_shared", "screenshots"], 0) },
-        { label: "Publicaciones en discusiones", val: findMetric(csRoot, ["forum_posts", "num_forum_posts", "discussion_posts"], 0) },
-        { label: "Premios de la comunidad otorgados", val: findMetric(csRoot, ["awards_given", "num_awards_given", "community_awards_given"], 0) },
-        { label: "Guías escritas", val: findMetric(csRoot, ["guides_written", "num_guides_written", "guides"], 0) },
-        { label: "Contribuciones al Workshop", val: findMetric(csRoot, ["workshop_contributions", "num_workshop_contributions", "workshop_items_created"], 0) }
+        { label: "Suscripciones a artículos del Workshop", val: findMetric(csRoot, ["workshop_subscriptions", "num_workshop_subscriptions"], 0) },
+        { label: "Nuevos amigos añadidos", val: findMetric(csRoot, ["friends_added", "num_friends_added"], 0) },
+        { label: "Insignias obtenidas", val: findMetric(csRoot, ["badges_earned", "num_badges_earned"], 0) },
+        { label: "Juegos regalados", val: findMetric(csRoot, ["gifts_sent", "games_gifted", "num_games_gifted"], 0) },
+        { label: "Reseñas escritas", val: findMetric(csRoot, ["written_reviews", "reviews_written", "num_reviews_written"], 0) },
+        { label: "Capturas compartidas", val: findMetric(csRoot, ["screenshots_shared", "num_screenshots_shared"], 0) },
+        { label: "Publicaciones en discusiones", val: findMetric(csRoot, ["forum_posts", "num_forum_posts"], 0) },
+        { label: "Premios de la comunidad otorgados", val: findMetric(csRoot, ["loyalty_reactions", "awards_given", "num_awards_given"], 0) },
+        { label: "Guías escritas", val: findMetric(csRoot, ["guides_submitted", "guides_written", "num_guides_written"], 0) },
+        { label: "Contribuciones al Workshop", val: findMetric(csRoot, ["workshop_contributions", "num_workshop_contributions"], 0) }
       ];
 
       document.getElementById("socialRows").innerHTML = socialItems.map(item => `
@@ -1087,9 +1039,9 @@
         const name = appNames[g.appid] || g.name || `AppID ${g.appid}`;
         const pctInfo = formatPctFromBasis(g.total_playtime_percentagex100, (g.total_sessions || 0) > 0);
         const sessions = Number(g.total_sessions || 0);
-        const streak = findMetric(extra, ["longest_streak", "longest_consecutive_days", "consecutive_days", "max_consecutive_days"], 0);
-        const gAch = findMetric(extra, ["achievements_unlocked", "total_achievements", "achievements", "num_achievements"], 0);
-        const totalHrs = totalSecondsByApp[g.appid] ? Math.round(totalSecondsByApp[g.appid] / 3600) : 0;
+        const streak = findMetric(extra, ["longest_consecutive_days", "longest_streak", "consecutive_days"], 0);
+        const totalSec = Number(extra.stats?.total_playtime_seconds || totalSecondsByApp[g.appid] || 0);
+        const totalHrs = totalSec > 0 ? Math.round(totalSec / 3600) : 0;
 
         const heroImg = getAssetUrl(g.appid, appAssets, "hero");
         const headerImg = getAssetUrl(g.appid, appAssets, "header");
@@ -1106,7 +1058,6 @@
               <div class="spot-top-meta">
                 <span class="rank-tag">#${idx + 1} DEL AÑO</span>
                 ${g.new_this_year ? `<span class="new-year-tag">Empezado este año</span>` : ""}
-                ${totalHrs > 0 ? `<span class="hours-tag">${totalHrs.toLocaleString()} h jugadas</span>` : ""}
                 <a class="store-link" href="https://store.steampowered.com/app/${g.appid}" target="_blank" rel="noopener">Ver página de la tienda ↗</a>
               </div>
               <div class="spot-hero-row">
@@ -1117,7 +1068,7 @@
                 <div class="spot-kpi"><strong>${pctInfo.label}</strong><span>del tiempo</span></div>
                 <div class="spot-kpi"><strong>${sessions.toLocaleString()}</strong><span>sesiones</span></div>
                 <div class="spot-kpi"><strong>${streak > 0 ? streak + 'd' : '-'}</strong><span>días seguidos</span></div>
-                <div class="spot-kpi"><strong>${gAch > 0 ? gAch : '-'}</strong><span>logros</span></div>
+                <div class="spot-kpi"><strong>${totalHrs > 0 ? totalHrs.toLocaleString() + ' h' : '-'}</strong><span>jugadas</span></div>
               </div>
             </div>
 
@@ -1205,14 +1156,14 @@
       }).join("");
 
       const polyPts = items.map((item, i) => {
-        const norm = Math.max(0.18, item.val / maxVal);
+        const norm = Math.max(0.22, item.val / maxVal);
         return getPoint(i, maxR * norm).join(",");
       }).join(" ");
 
       const labels = items.map((item, i) => {
         const [x, y] = getPoint(i, maxR + 18);
         const anchor = Math.abs(x - cx) < 12 ? "middle" : (x > cx ? "start" : "end");
-        const shortLabel = item.label.length > 22 ? item.label.slice(0, 20) + "…" : item.label;
+        const shortLabel = item.label.length > 24 ? item.label.slice(0, 22) + "…" : item.label;
         return `<text x="${x}" y="${y + 4}" text-anchor="${anchor}" fill="#e2e8f0" font-size="11" font-weight="700">${shortLabel}</text>`;
       }).join("");
 
