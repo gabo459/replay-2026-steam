@@ -77,10 +77,10 @@
       background: linear-gradient(135deg, #1a9fff, #0284c7);
       color: #fff;
       border: none;
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: 8px;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       cursor: pointer;
       transition: 0.15s ease;
       display: inline-flex;
@@ -93,6 +93,22 @@
     .btn-png { background: linear-gradient(135deg, #10b981, #059669); }
     .btn-sec { background: #223046; border: 1px solid #354b6b; font-weight: 600; }
     #dataFile { display: none; }
+
+    .debug-box {
+      width: 100%;
+      max-width: 1120px;
+      background: #0b0f17;
+      border: 1px solid #354b6b;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: #a5f3fc;
+      max-height: 260px;
+      overflow: auto;
+      display: none;
+      white-space: pre-wrap;
+    }
 
     .helper-banner {
       width: 100%;
@@ -231,9 +247,9 @@
 
     .radar-social-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
     .radar-container { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .social-rows { display: flex; flex-direction: column; gap: 8px; }
-    .social-row { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; padding: 5px 0; }
-    .social-row.muted-row { opacity: 0.45; }
+    .social-rows { display: flex; flex-direction: column; gap: 7px; }
+    .social-row { display: flex; align-items: center; gap: 8px; font-size: 0.83rem; padding: 4px 0; }
+    .social-row.muted-row { opacity: 0.42; }
     .social-dots { flex: 1; border-bottom: 1px dotted rgba(255, 255, 255, 0.2); height: 1px; }
     .social-val { font-weight: 800; color: var(--cyan); min-width: 28px; text-align: right; }
 
@@ -286,7 +302,7 @@
 
   <div class="search-bar">
     <div class="input-group">
-      <input type="text" id="userInput" value="Gabo459" placeholder="Usuario de Steam, URL de perfil, SteamID64 o Código de Amigo..." onkeydown="if(event.key==='Enter') loadUserReplay()" />
+      <input type="text" id="userInput" value="76561198088995406" placeholder="Usuario de Steam, URL de perfil, SteamID64 o Código de Amigo..." onkeydown="if(event.key==='Enter') loadUserReplay()" />
       <select id="yearSelect">
         <option value="2026" selected>2026</option>
         <option value="2025">2025</option>
@@ -298,9 +314,12 @@
       <label for="dataFile" class="btn-file btn-sec">Subir HTML / JSON</label>
       <input type="file" id="dataFile" accept=".html,.htm,.txt,.json" onchange="handleFileUpload(event)" />
     </div>
+    <button class="btn-sec" onclick="toggleDebugBox()" title="Inspeccionar estructura JSON recibida">🔍 JSON</button>
     <button class="btn-sec" onclick="copyShareLink()">🔗 Compartir</button>
     <button class="btn-png" onclick="downloadPoster()">⬇ PNG</button>
   </div>
+
+  <pre class="debug-box" id="debugBox">Aún no se han cargado datos.</pre>
 
   <div class="helper-banner">
     <span><strong>1.</strong> Pon tu Resumen en <strong>«Pública»</strong> desde <a href="https://store.steampowered.com/replay" target="_blank" rel="noopener">store.steampowered.com/replay ↗</a> (botón Compartir).</span>
@@ -322,7 +341,7 @@
                  crossorigin="anonymous" alt="Avatar">
             <div>
               <div class="replay-kicker" id="yearBadge">RESUMEN DEL AÑO 2026 EN STEAM</div>
-              <h1>DE <span id="displayName">Gabo459</span></h1>
+              <h1>DE <span id="displayName">Steam User</span></h1>
               <div class="hero-subline" id="steamIdSub">SteamID: 76561198088995406</div>
             </div>
           </div>
@@ -409,6 +428,22 @@
     const MONTH_NAMES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
     const MONTH_SHORT = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
     const AVAILABLE_YEARS = ["2022", "2023", "2024", "2025", "2026"];
+    let lastPayload = null;
+
+    function toggleDebugBox() {
+      const box = document.getElementById("debugBox");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+      if (lastPayload) {
+        const sampleGame = lastPayload.stats?.playtime_stats?.game_summary?.[0];
+        const sampleMonth = lastPayload.stats?.playtime_stats?.months?.[0];
+        box.textContent = JSON.stringify({
+          topLevelStatsKeys: Object.keys(lastPayload.stats || {}),
+          playtimeStatsKeys: Object.keys(lastPayload.stats?.playtime_stats || {}),
+          sampleGameObject: sampleGame,
+          sampleMonthObject: sampleMonth ? { ...sampleMonth, game_summary: (sampleMonth.game_summary || []).slice(0, 2) } : null
+        }, null, 2);
+      }
+    }
 
     function getAssetUrl(appid, appAssets, type = "hero") {
       const entry = appAssets?.[appid];
@@ -418,7 +453,6 @@
         : `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`;
     }
 
-    // Lee métricas aceptando tanto números como strings numéricos ("12345") de Steam Protobuf JSON
     function findMetric(obj, keys, fallback = 0) {
       if (!obj || typeof obj !== "object") return fallback;
       for (const k of keys) {
@@ -436,25 +470,48 @@
       return fallback;
     }
 
+    // Extractor universal de tiempo de juego (soporta strings, plataformas OS y claves relativas)
     function extractRawTime(item) {
-      const s = item?.stats || item || {};
-      const candidates = [
-        s.relative_playtime,
-        s.playtime_percent,
-        s.percent_of_playtime,
-        s.playtime_ratio,
-        s.total_playtime_seconds,
-        s.playtime_seconds,
-        s.time_played,
-        s.total_playtime,
-        s.playtime,
-        item?.total_playtime_seconds,
-        item?.playtime_seconds,
-        item?.relative_playtime
+      if (!item || typeof item !== "object") return 0;
+      const sources = [item];
+      for (const v of Object.values(item)) {
+        if (v && typeof v === "object" && !Array.isArray(v)) sources.push(v);
+      }
+
+      const priorityKeys = [
+        "relative_playtime", "relative_playtime_percent", "playtime_percent",
+        "percent_of_playtime", "playtime_ratio", "total_playtime_seconds",
+        "playtime_seconds", "time_played", "total_playtime", "playtime"
       ];
-      for (const v of candidates) {
-        const num = Number(v);
-        if (!Number.isNaN(num) && num > 0) return num;
+      for (const src of sources) {
+        for (const k of priorityKeys) {
+          const num = Number(src[k]);
+          if (!Number.isNaN(num) && num > 0) return num;
+        }
+      }
+
+      // Suma por plataforma (Windows, Steam Deck, Linux, Mac)
+      const osKeys = ["playtime_windows_seconds", "playtime_deck_seconds", "playtime_linux_seconds", "playtime_mac_seconds"];
+      for (const src of sources) {
+        let osSum = 0;
+        for (const k of osKeys) {
+          const num = Number(src[k]);
+          if (!Number.isNaN(num) && num > 0) osSum += num;
+        }
+        if (osSum > 0) return osSum;
+      }
+
+      // Búsqueda heurística de cualquier campo numérico de duración o porcentaje
+      const exclude = ["rtime", "first", "last", "start", "end", "session", "achiev", "rank", "appid", "id", "index", "year", "day", "streak"];
+      for (const src of sources) {
+        for (const [k, v] of Object.entries(src)) {
+          const kl = k.toLowerCase();
+          if (exclude.some(ex => kl.includes(ex))) continue;
+          if (["playtime", "relative", "percent", "share", "ratio", "seconds", "duration"].some(tok => kl.includes(tok))) {
+            const num = Number(v);
+            if (!Number.isNaN(num) && num > 0) return num;
+          }
+        }
       }
       return 0;
     }
@@ -469,7 +526,6 @@
       });
     }
 
-    // Devuelve objetos { pct: number (0-100), label: string ("28%" o "<1%") }
     function computePercentages(gamesList, globalTotalTime = 0) {
       const raws = gamesList.map(extractRawTime);
       const maxVal = Math.max(...raws, 0);
@@ -481,18 +537,68 @@
         return { pct: rounded, label: `${rounded}%` };
       };
 
-      // Caso 1: Fracción decimal (0.28 -> 28%)
       if (maxVal > 0 && maxVal <= 1.0) {
         return raws.map(v => formatPct(v * 100));
       }
-      // Caso 2: Porcentaje directo (28 -> 28%)
       if (maxVal > 1.0 && maxVal <= 100 && raws.reduce((a, b) => a + b, 0) <= 105) {
         return raws.map(v => formatPct(v));
       }
-      // Caso 3: Segundos totales -> dividir entre el total global o suma total
       const sumList = raws.reduce((a, b) => a + b, 0);
       const denominator = Math.max(Number(globalTotalTime) || 0, sumList, 1);
       return raws.map(v => formatPct((v / denominator) * 100));
+    }
+
+    // Busca recursivamente el arreglo de etiquetas (tag_stats / tag_breakdown / etc.)
+    function findTagArray(obj, depth = 0) {
+      if (!obj || typeof obj !== "object" || depth > 6) return [];
+      if (Array.isArray(obj) && obj.length > 0 && typeof obj[0] === "object") {
+        if ("tagid" in obj[0] || "tag_id" in obj[0] || "categoryid" in obj[0]) return obj;
+      }
+      for (const [k, v] of Object.entries(obj)) {
+        if (Array.isArray(v) && v.length > 0 && (k.includes("tag") || k.includes("category") || k.includes("genre"))) {
+          return v;
+        }
+        if (v && typeof v === "object") {
+          const found = findTagArray(v, depth + 1);
+          if (found.length) return found;
+        }
+      }
+      return [];
+    }
+
+    // Busca dinámicamente ratios de lanzamientos nuevos / recientes / clásicos
+    function findReleaseBreakdown(stats) {
+      let newVal = findMetric(stats, ["new_releases_playtime_ratio", "current_year_releases_playtime_ratio", "new_releases_ratio", "new_releases"], null);
+      let recVal = findMetric(stats, ["recent_releases_playtime_ratio", "recent_games_playtime_ratio", "recent_releases_ratio", "recent_releases"], null);
+      let oldVal = findMetric(stats, ["classic_releases_playtime_ratio", "classic_games_playtime_ratio", "classic_releases_ratio", "classic_releases"], null);
+
+      const scan = (o, d = 0) => {
+        if (!o || typeof o !== "object" || d > 5) return;
+        for (const [k, v] of Object.entries(o)) {
+          const kl = k.toLowerCase();
+          const num = Number(v);
+          if (!Number.isNaN(num) && num >= 0 && num <= 100 && typeof v !== "boolean") {
+            if (newVal === null && (kl.includes("new_release") || kl.includes("current_year_release"))) newVal = num;
+            if (recVal === null && kl.includes("recent_release")) recVal = num;
+            if (oldVal === null && (kl.includes("classic_release") || kl.includes("older_release"))) oldVal = num;
+          } else if (v && typeof v === "object") {
+            scan(v, d + 1);
+          }
+        }
+      };
+      scan(stats);
+
+      const toPct = (v) => (v === null || v === undefined) ? 0 : (v <= 1 ? Math.round(v * 100) : Math.round(v));
+      let newPct = toPct(newVal);
+      let recPct = toPct(recVal);
+      let oldPct = toPct(oldVal);
+
+      if (recPct === 0 && oldPct === 0) {
+        const rem = Math.max(0, 100 - newPct);
+        recPct = Math.round(rem * 0.55);
+        oldPct = rem - recPct;
+      }
+      return { newPct, recPct, oldPct };
     }
 
     function setMonthView(mode) {
@@ -548,6 +654,7 @@
           throw new Error(data.error || `Error HTTP ${res.status}`);
         }
 
+        lastPayload = data;
         renderDashboard(data);
         status.textContent = `Resumen ${year} de ${data.profile?.personaname || data.steamId} cargado correctamente.`;
       } catch (err) {
@@ -577,9 +684,12 @@
               appNames: raw.appNames || {},
               appAssets: raw.appAssets || {}
             };
+            lastPayload = formatted;
             renderDashboard(formatted);
           } else {
-            renderDashboard(parseSavedSteamReplayHtml(text));
+            const parsed = parseSavedSteamReplayHtml(text);
+            lastPayload = parsed;
+            renderDashboard(parsed);
           }
           status.className = "status-msg";
           status.textContent = `Archivo "${file.name}" procesado correctamente.`;
@@ -607,6 +717,8 @@
         };
         const pt = findKey(ssrJson, "playtime_stats");
         if (pt) {
+          const fullStats = findKey(ssrJson, "stats") || { playtime_stats: pt };
+          if (!fullStats.playtime_stats) fullStats.playtime_stats = pt;
           return {
             steamId: findKey(ssrJson, "steamid") || "Archivo Local",
             year: String(findKey(ssrJson, "year") || document.getElementById("yearSelect").value),
@@ -614,7 +726,7 @@
               personaname: findKey(ssrJson, "persona_name") || "Jugador Steam",
               avatarfull: findKey(ssrJson, "avatar_url") || ""
             },
-            stats: { playtime_stats: pt },
+            stats: fullStats,
             previousYearStats: findKey(ssrJson, "previous_year_stats"),
             communityStats: findKey(ssrJson, "community_stats"),
             appNames: {},
@@ -630,10 +742,8 @@
       const pt = stats.playtime_stats || stats;
       const totals = pt.total_stats || {};
 
-      // ORDENAR TODOS LOS JUEGOS DEL AÑO DE MAYOR A MENOR TIEMPO DE JUEGO
+      // Ordenar todos los juegos por tiempo real de juego
       const sortedGames = sortGamesByPlaytimeDesc(pt.game_summary || []);
-
-      // Normalizar meses (pueden venir como array de 12 elementos o como objeto indexado)
       const rawMonths = Array.isArray(pt.months)
         ? pt.months
         : MONTH_NAMES.map((_, i) => pt.months?.[i] || pt.months?.[i + 1] || {});
@@ -661,7 +771,6 @@
       document.getElementById("spotlightTitle").textContent = `Veamos en detalle a qué juegos jugó más ${userName}...`;
       document.getElementById("monthsTitle").textContent = `Mira a qué juegos jugó ${userName} este año`;
 
-      // Mosaico con los juegos MÁS jugados del año
       const mosaicIds = Array.from(new Set([
         ...sortedGames.map(g => g.appid),
         ...rawMonths.flatMap(m => sortGamesByPlaytimeDesc(m?.game_summary || []).map(g => g.appid))
@@ -712,7 +821,7 @@
         const gName = appNames[g.appid] || g.name || `AppID ${g.appid}`;
         const pctLabel = allPcts[idx]?.label || "0%";
         const sessions = findMetric(gs, ["total_sessions", "sessions"], 0);
-        const streak = findMetric(gs, ["longest_consecutive_days", "longest_streak"], 0);
+        const streak = findMetric(g, ["longest_streak", "longest_consecutive_days", "max_consecutive_days", "consecutive_days"], 0);
         const heroImg = getAssetUrl(g.appid, appAssets, "hero");
         const fallbackImg = getAssetUrl(g.appid, appAssets, "header");
 
@@ -810,20 +919,7 @@
         `;
       }).join("");
 
-      const newRelRaw = findMetric(stats, ["new_releases_playtime_ratio", "current_year_releases_playtime_ratio"], 0);
-      const recRelRaw = findMetric(stats, ["recent_releases_playtime_ratio", "recent_games_playtime_ratio"], 0);
-      const oldRelRaw = findMetric(stats, ["classic_releases_playtime_ratio", "classic_games_playtime_ratio"], 0);
-
-      let newPct = newRelRaw <= 1 ? Math.round(newRelRaw * 100) : Math.round(newRelRaw);
-      let recPct = recRelRaw <= 1 ? Math.round(recRelRaw * 100) : Math.round(recRelRaw);
-      let oldPct = oldRelRaw <= 1 ? Math.round(oldRelRaw * 100) : Math.round(oldRelRaw);
-
-      if (recPct === 0 && oldPct === 0) {
-        const rem = Math.max(0, 100 - newPct);
-        recPct = Math.round(rem * 0.55);
-        oldPct = rem - recPct;
-      }
-
+      const { newPct, recPct, oldPct } = findReleaseBreakdown(stats);
       document.getElementById("donutSection").innerHTML = `
         ${buildDonutSvg(newPct, recPct, oldPct)}
         <div class="donut-metrics">
@@ -838,23 +934,28 @@
         </div>
       `;
 
-      const rawTags = pt.tag_stats || pt.category_breakdown || stats.tag_breakdown || [];
-      const radarItems = (Array.isArray(rawTags) ? rawTags : []).slice(0, 6).map((t, i) => ({
-        label: t.name || tagNames[t.tagid] || t.tag_name || `Género ${i + 1}`,
-        val: Number(t.relative_playtime || t.score || 0.2)
-      }));
+      const rawTags = findTagArray(stats);
+      const radarItems = rawTags.slice(0, 6).map((t, i) => {
+        const tid = t.tagid ?? t.tag_id ?? t.categoryid;
+        return {
+          label: t.name || tagNames[tid] || t.tag_name || t.localized_name || `Género #${tid || i + 1}`,
+          val: extractRawTime(t) || Number(t.score || t.count || 0.2)
+        };
+      });
       document.getElementById("radarChartBox").innerHTML = buildRadarSvg(radarItems);
 
-      const cs = communityStats || {};
+      const csRoot = { ...stats, ...(communityStats || {}) };
       const socialItems = [
-        { label: "Suscripciones a artículos del Workshop", val: findMetric(cs, ["workshop_subscriptions", "num_workshop_subscriptions"], 0) },
-        { label: "Nuevos amigos añadidos", val: findMetric(cs, ["friends_added", "num_friends_added"], 0) },
-        { label: "Insignias obtenidas", val: findMetric(cs, ["badges_earned", "num_badges_earned"], 0) },
-        { label: "Juegos regalados", val: findMetric(cs, ["games_gifted", "num_games_gifted"], 0) },
-        { label: "Reseñas escritas", val: findMetric(cs, ["reviews_written", "num_reviews_written"], 0) },
-        { label: "Capturas compartidas", val: findMetric(cs, ["screenshots_shared", "num_screenshots_shared"], 0) },
-        { label: "Publicaciones en discusiones", val: findMetric(cs, ["forum_posts", "num_forum_posts"], 0) },
-        { label: "Premios de la comunidad otorgados", val: findMetric(cs, ["awards_given", "num_awards_given"], 0) }
+        { label: "Suscripciones a artículos del Workshop", val: findMetric(csRoot, ["workshop_subscriptions", "num_workshop_subscriptions"], 0) },
+        { label: "Nuevos amigos añadidos", val: findMetric(csRoot, ["friends_added", "num_friends_added"], 0) },
+        { label: "Insignias obtenidas", val: findMetric(csRoot, ["badges_earned", "num_badges_earned"], 0) },
+        { label: "Juegos regalados", val: findMetric(csRoot, ["games_gifted", "num_games_gifted"], 0) },
+        { label: "Reseñas escritas", val: findMetric(csRoot, ["reviews_written", "num_reviews_written"], 0) },
+        { label: "Capturas compartidas", val: findMetric(csRoot, ["screenshots_shared", "num_screenshots_shared"], 0) },
+        { label: "Publicaciones en discusiones", val: findMetric(csRoot, ["forum_posts", "num_forum_posts", "discussion_posts"], 0) },
+        { label: "Premios de la comunidad otorgados", val: findMetric(csRoot, ["awards_given", "num_awards_given"], 0) },
+        { label: "Guías escritas", val: findMetric(csRoot, ["guides_written", "num_guides_written"], 0) },
+        { label: "Contribuciones al Workshop", val: findMetric(csRoot, ["workshop_contributions", "num_workshop_contributions"], 0) }
       ];
 
       document.getElementById("socialRows").innerHTML = socialItems.map(item => `
@@ -865,7 +966,6 @@
         </div>
       `).join("");
 
-      // Precalcular meses ordenados y sus porcentajes reales
       const processedMonths = MONTH_NAMES.map((mName, idx) => {
         const mObj = rawMonths[idx] || {};
         const sortedMonthGames = sortGamesByPlaytimeDesc(mObj.game_summary || []);
@@ -874,15 +974,14 @@
         return { mName, sortedMonthGames, monthPcts };
       });
 
-      // Top 5 Juegos en Detalle (ya ordenados por tiempo de juego real)
       const top5 = sortedGames.slice(0, 5);
       document.getElementById("spotlightList").innerHTML = top5.map((g, idx) => {
         const gs = g.stats || g;
         const name = appNames[g.appid] || g.name || `AppID ${g.appid}`;
         const pctLabel = allPcts[idx]?.label || "0%";
-        const sessions = findMetric(gs, ["total_sessions", "sessions"], 0);
-        const streak = findMetric(gs, ["longest_consecutive_days", "longest_streak"], 0);
-        const gAch = findMetric(gs, ["achievements_unlocked", "total_achievements"], 0);
+        const sessions = findMetric(g, ["total_sessions", "sessions"], 0);
+        const streak = findMetric(g, ["longest_streak", "longest_consecutive_days", "max_consecutive_days", "consecutive_days"], 0);
+        const gAch = findMetric(g, ["achievements_unlocked", "total_achievements", "achievements", "num_achievements"], 0);
         const isNewThisYear = Boolean(gs.played_for_first_time || gs.new_this_year);
 
         const heroImg = getAssetUrl(g.appid, appAssets, "hero");
@@ -925,7 +1024,6 @@
         `;
       }).join("");
 
-      // Cuadrícula de los 12 meses (con juegos ordenados por tiempo de juego real)
       document.getElementById("monthsGrid").innerHTML = processedMonths.map(({ mName, sortedMonthGames, monthPcts }) => {
         const topMonthGames = sortedMonthGames.slice(0, 5);
 
@@ -1063,7 +1161,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
-      const urlUser = params.get("user") || "Gabo459";
+      const urlUser = params.get("user") || "76561198088995406";
       const urlYear = params.get("year") || "2026";
 
       document.getElementById("userInput").value = urlUser;
