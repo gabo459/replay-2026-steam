@@ -94,20 +94,49 @@
     .btn-sec { background: #223046; border: 1px solid #354b6b; font-weight: 600; }
     #dataFile { display: none; }
 
-    .debug-box {
+    /* Modal flotante para inspeccionar JSON */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
       width: 100%;
-      max-width: 1120px;
-      background: #0b0f17;
-      border: 1px solid #354b6b;
-      border-radius: 12px;
+      max-width: 820px;
+      background: #111824;
+      border: 1px solid var(--cyan);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-pre {
+      background: #090d14;
+      border: 1px solid #26354d;
+      border-radius: 10px;
       padding: 14px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       color: #a5f3fc;
-      max-height: 260px;
+      max-height: 62vh;
       overflow: auto;
-      display: none;
       white-space: pre-wrap;
+      word-break: break-word;
     }
 
     .helper-banner {
@@ -310,16 +339,28 @@
         <option value="2023">2023</option>
         <option value="2022">2022</option>
       </select>
-      <button id="btnSearch" onclick="loadUserReplay()">Generar Resumen</button>
+      <button type="button" id="btnSearch" onclick="loadUserReplay()">Generar Resumen</button>
       <label for="dataFile" class="btn-file btn-sec">Subir HTML / JSON</label>
       <input type="file" id="dataFile" accept=".html,.htm,.txt,.json" onchange="handleFileUpload(event)" />
     </div>
-    <button class="btn-sec" onclick="toggleDebugBox()" title="Inspeccionar estructura JSON recibida">🔍 JSON</button>
-    <button class="btn-sec" onclick="copyShareLink()">🔗 Compartir</button>
-    <button class="btn-png" onclick="downloadPoster()">⬇ PNG</button>
+    <button type="button" class="btn-sec" onclick="openJsonModal()">🔍 JSON</button>
+    <button type="button" class="btn-sec" onclick="copyShareLink()">🔗 Compartir</button>
+    <button type="button" class="btn-png" onclick="downloadPoster()">⬇ PNG</button>
   </div>
 
-  <pre class="debug-box" id="debugBox">Aún no se han cargado datos.</pre>
+  <!-- Modal flotante para inspeccionar el JSON -->
+  <div class="modal-backdrop" id="jsonModal" onclick="if(event.target===this) closeJsonModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>Estructura JSON recibida desde Steam</strong>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-sec" onclick="copyDebugJson()">Copiar JSON</button>
+          <button type="button" onclick="closeJsonModal()">Cerrar ✕</button>
+        </div>
+      </div>
+      <pre class="modal-pre" id="debugBox">Cargando...</pre>
+    </div>
+  </div>
 
   <div class="helper-banner">
     <span><strong>1.</strong> Pon tu Resumen en <strong>«Pública»</strong> desde <a href="https://store.steampowered.com/replay" target="_blank" rel="noopener">store.steampowered.com/replay ↗</a> (botón Compartir).</span>
@@ -338,7 +379,7 @@
           <div class="user-identity">
             <img id="avatarImg" class="user-avatar"
                  src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"
-                 crossorigin="anonymous" alt="Avatar">
+                 alt="Avatar">
             <div>
               <div class="replay-kicker" id="yearBadge">RESUMEN DEL AÑO 2026 EN STEAM</div>
               <h1>DE <span id="displayName">Steam User</span></h1>
@@ -430,19 +471,33 @@
     const AVAILABLE_YEARS = ["2022", "2023", "2024", "2025", "2026"];
     let lastPayload = null;
 
-    function toggleDebugBox() {
+    function openJsonModal() {
+      const modal = document.getElementById("jsonModal");
       const box = document.getElementById("debugBox");
-      box.style.display = box.style.display === "block" ? "none" : "block";
       if (lastPayload) {
-        const sampleGame = lastPayload.stats?.playtime_stats?.game_summary?.[0];
-        const sampleMonth = lastPayload.stats?.playtime_stats?.months?.[0];
+        const pt = lastPayload.stats?.playtime_stats || {};
         box.textContent = JSON.stringify({
-          topLevelStatsKeys: Object.keys(lastPayload.stats || {}),
-          playtimeStatsKeys: Object.keys(lastPayload.stats?.playtime_stats || {}),
-          sampleGameObject: sampleGame,
-          sampleMonthObject: sampleMonth ? { ...sampleMonth, game_summary: (sampleMonth.game_summary || []).slice(0, 2) } : null
+          statsKeys: Object.keys(lastPayload.stats || {}),
+          playtimeStatsKeys: Object.keys(pt),
+          totalStats: pt.total_stats || null,
+          sampleGames: (pt.game_summary || []).slice(0, 3),
+          sampleMonth: pt.months?.[0] ? { ...pt.months[0], game_summary: (pt.months[0].game_summary || []).slice(0, 2) } : null
         }, null, 2);
+      } else {
+        box.textContent = "Aún no hay datos cargados.";
       }
+      modal.classList.add("open");
+    }
+
+    function closeJsonModal() {
+      document.getElementById("jsonModal").classList.remove("open");
+    }
+
+    function copyDebugJson() {
+      navigator.clipboard.writeText(document.getElementById("debugBox").textContent);
+      const status = document.getElementById("statusMsg");
+      status.className = "status-msg";
+      status.textContent = "JSON copiado al portapapeles.";
     }
 
     function getAssetUrl(appid, appAssets, type = "hero") {
@@ -470,47 +525,32 @@
       return fallback;
     }
 
-    // Extractor universal de tiempo de juego (soporta strings, plataformas OS y claves relativas)
-    function extractRawTime(item) {
-      if (!item || typeof item !== "object") return 0;
-      const sources = [item];
-      for (const v of Object.values(item)) {
-        if (v && typeof v === "object" && !Array.isArray(v)) sources.push(v);
-      }
+    // Búsqueda recursiva a cualquier profundidad para extraer el tiempo de juego
+    function extractRawTime(obj, depth = 0) {
+      if (!obj || typeof obj !== "object" || depth > 5) return 0;
 
       const priorityKeys = [
         "relative_playtime", "relative_playtime_percent", "playtime_percent",
         "percent_of_playtime", "playtime_ratio", "total_playtime_seconds",
         "playtime_seconds", "time_played", "total_playtime", "playtime"
       ];
-      for (const src of sources) {
-        for (const k of priorityKeys) {
-          const num = Number(src[k]);
-          if (!Number.isNaN(num) && num > 0) return num;
-        }
+      for (const k of priorityKeys) {
+        const num = Number(obj[k]);
+        if (!Number.isNaN(num) && num > 0) return num;
       }
 
-      // Suma por plataforma (Windows, Steam Deck, Linux, Mac)
       const osKeys = ["playtime_windows_seconds", "playtime_deck_seconds", "playtime_linux_seconds", "playtime_mac_seconds"];
-      for (const src of sources) {
-        let osSum = 0;
-        for (const k of osKeys) {
-          const num = Number(src[k]);
-          if (!Number.isNaN(num) && num > 0) osSum += num;
-        }
-        if (osSum > 0) return osSum;
+      let osSum = 0;
+      for (const k of osKeys) {
+        const num = Number(obj[k]);
+        if (!Number.isNaN(num) && num > 0) osSum += num;
       }
+      if (osSum > 0) return osSum;
 
-      // Búsqueda heurística de cualquier campo numérico de duración o porcentaje
-      const exclude = ["rtime", "first", "last", "start", "end", "session", "achiev", "rank", "appid", "id", "index", "year", "day", "streak"];
-      for (const src of sources) {
-        for (const [k, v] of Object.entries(src)) {
-          const kl = k.toLowerCase();
-          if (exclude.some(ex => kl.includes(ex))) continue;
-          if (["playtime", "relative", "percent", "share", "ratio", "seconds", "duration"].some(tok => kl.includes(tok))) {
-            const num = Number(v);
-            if (!Number.isNaN(num) && num > 0) return num;
-          }
+      for (const val of Object.values(obj)) {
+        if (val && typeof val === "object" && !Array.isArray(val)) {
+          const nested = extractRawTime(val, depth + 1);
+          if (nested > 0) return nested;
         }
       }
       return 0;
@@ -527,7 +567,7 @@
     }
 
     function computePercentages(gamesList, globalTotalTime = 0) {
-      const raws = gamesList.map(extractRawTime);
+      const raws = gamesList.map(g => extractRawTime(g));
       const maxVal = Math.max(...raws, 0);
 
       const formatPct = (exact) => {
@@ -548,7 +588,6 @@
       return raws.map(v => formatPct((v / denominator) * 100));
     }
 
-    // Busca recursivamente el arreglo de etiquetas (tag_stats / tag_breakdown / etc.)
     function findTagArray(obj, depth = 0) {
       if (!obj || typeof obj !== "object" || depth > 6) return [];
       if (Array.isArray(obj) && obj.length > 0 && typeof obj[0] === "object") {
@@ -566,27 +605,10 @@
       return [];
     }
 
-    // Busca dinámicamente ratios de lanzamientos nuevos / recientes / clásicos
     function findReleaseBreakdown(stats) {
       let newVal = findMetric(stats, ["new_releases_playtime_ratio", "current_year_releases_playtime_ratio", "new_releases_ratio", "new_releases"], null);
       let recVal = findMetric(stats, ["recent_releases_playtime_ratio", "recent_games_playtime_ratio", "recent_releases_ratio", "recent_releases"], null);
       let oldVal = findMetric(stats, ["classic_releases_playtime_ratio", "classic_games_playtime_ratio", "classic_releases_ratio", "classic_releases"], null);
-
-      const scan = (o, d = 0) => {
-        if (!o || typeof o !== "object" || d > 5) return;
-        for (const [k, v] of Object.entries(o)) {
-          const kl = k.toLowerCase();
-          const num = Number(v);
-          if (!Number.isNaN(num) && num >= 0 && num <= 100 && typeof v !== "boolean") {
-            if (newVal === null && (kl.includes("new_release") || kl.includes("current_year_release"))) newVal = num;
-            if (recVal === null && kl.includes("recent_release")) recVal = num;
-            if (oldVal === null && (kl.includes("classic_release") || kl.includes("older_release"))) oldVal = num;
-          } else if (v && typeof v === "object") {
-            scan(v, d + 1);
-          }
-        }
-      };
-      scan(stats);
 
       const toPct = (v) => (v === null || v === undefined) ? 0 : (v <= 1 ? Math.round(v * 100) : Math.round(v));
       let newPct = toPct(newVal);
@@ -742,7 +764,6 @@
       const pt = stats.playtime_stats || stats;
       const totals = pt.total_stats || {};
 
-      // Ordenar todos los juegos por tiempo real de juego
       const sortedGames = sortGamesByPlaytimeDesc(pt.game_summary || []);
       const rawMonths = Array.isArray(pt.months)
         ? pt.months
@@ -781,7 +802,7 @@
       document.getElementById("heroMosaic").innerHTML = mosaicIds.map(id => {
         const hero = getAssetUrl(id, appAssets, "hero");
         const header = getAssetUrl(id, appAssets, "header");
-        return `<img src="${hero}" crossorigin="anonymous" alt="" onerror="this.onerror=null;this.src='${header}'">`;
+        return `<img src="${hero}" alt="" onerror="this.onerror=null;this.src='${header}'">`;
       }).join("");
 
       const uniqueApps = new Set(sortedGames.map(g => g.appid));
@@ -820,14 +841,14 @@
         const gs = g.stats || g;
         const gName = appNames[g.appid] || g.name || `AppID ${g.appid}`;
         const pctLabel = allPcts[idx]?.label || "0%";
-        const sessions = findMetric(gs, ["total_sessions", "sessions"], 0);
+        const sessions = findMetric(g, ["total_sessions", "sessions"], 0);
         const streak = findMetric(g, ["longest_streak", "longest_consecutive_days", "max_consecutive_days", "consecutive_days"], 0);
         const heroImg = getAssetUrl(g.appid, appAssets, "hero");
         const fallbackImg = getAssetUrl(g.appid, appAssets, "header");
 
         return `
           <div class="hl-card">
-            <img class="hl-card-bg" src="${heroImg}" crossorigin="anonymous" alt="${gName}" onerror="this.onerror=null;this.src='${fallbackImg}'">
+            <img class="hl-card-bg" src="${heroImg}" alt="${gName}" onerror="this.onerror=null;this.src='${fallbackImg}'">
             <div class="hl-card-grad"></div>
             <div class="hl-inner">
               <div style="font-size:0.72rem; font-weight:800; color:var(--gold); letter-spacing:0.8px;">TOP #${idx + 1} DEL AÑO</div>
@@ -994,7 +1015,7 @@
 
         return `
           <div class="spot-card">
-            <img class="spot-bg" src="${heroImg}" crossorigin="anonymous" alt="" onerror="this.onerror=null;this.src='${headerImg}'">
+            <img class="spot-bg" src="${heroImg}" alt="" onerror="this.onerror=null;this.src='${headerImg}'">
             <div class="spot-left">
               <div class="spot-top-meta">
                 <span class="rank-tag">#${idx + 1} DEL AÑO</span>
@@ -1002,7 +1023,7 @@
                 <a class="store-link" href="https://store.steampowered.com/app/${g.appid}" target="_blank" rel="noopener">Ver página de la tienda ↗</a>
               </div>
               <div class="spot-hero-row">
-                <img class="spot-thumb" src="${headerImg}" crossorigin="anonymous" alt="${name}">
+                <img class="spot-thumb" src="${headerImg}" alt="${name}" onerror="this.style.visibility='hidden'">
                 <div class="spot-title">${name}</div>
               </div>
               <div class="spot-kpis">
@@ -1036,7 +1057,7 @@
               return `
                 <div class="mini-game">
                   <div class="mini-game-info">
-                    <img class="mini-game-thumb" src="${thumb}" crossorigin="anonymous" alt="">
+                    <img class="mini-game-thumb" src="${thumb}" alt="" onerror="this.style.display='none'">
                     <span class="mini-game-name" title="${gName}">${gName}</span>
                     ${isFirst ? `<span class="first-badge">Nuevo</span>` : ""}
                   </div>
@@ -1148,15 +1169,43 @@
       `;
     }
 
+    // Exportar PNG usando el proxy de imágenes del Worker para evitar bloqueo CORS en canvas
     async function downloadPoster() {
-      const poster = document.getElementById("poster");
-      const name = document.getElementById("displayName").textContent.replace(/\s+/g, "_");
-      const year = document.getElementById("yearSelect").value;
-      const canvas = await html2canvas(poster, { scale: 2, useCORS: true, backgroundColor: "#0f141d" });
-      const a = document.createElement("a");
-      a.download = `Steam_Replay_${year}_${name}.png`;
-      a.href = canvas.toDataURL("image/png");
-      a.click();
+      const status = document.getElementById("statusMsg");
+      status.className = "status-msg";
+      status.textContent = "Generando imagen PNG de alta resolución...";
+
+      const original = document.getElementById("poster");
+      const clone = original.cloneNode(true);
+      clone.style.position = "fixed";
+      clone.style.left = "-99999px";
+      clone.style.top = "0";
+      clone.style.width = original.offsetWidth + "px";
+
+      clone.querySelectorAll("img").forEach(img => {
+        const src = img.getAttribute("src");
+        if (src && src.startsWith("http")) {
+          img.setAttribute("crossorigin", "anonymous");
+          img.setAttribute("src", `${WORKER_ENDPOINT}?img=${encodeURIComponent(src)}`);
+        }
+      });
+
+      document.body.appendChild(clone);
+      try {
+        const canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: "#0f141d" });
+        const name = document.getElementById("displayName").textContent.replace(/\s+/g, "_");
+        const year = document.getElementById("yearSelect").value;
+        const a = document.createElement("a");
+        a.download = `Steam_Replay_${year}_${name}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        status.textContent = "Imagen PNG descargada.";
+      } catch (err) {
+        status.className = "status-msg error";
+        status.textContent = `No se pudo generar el PNG: ${err.message}`;
+      } finally {
+        document.body.removeChild(clone);
+      }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
