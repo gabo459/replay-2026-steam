@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generador de Resumen de Steam (Multi-Usuario)</title>
+  <title>Generador de Resumen de Steam — Gabo459</title>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
@@ -29,17 +29,17 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
     }
 
     .search-bar {
       width: 100%;
-      max-width: 1020px;
-      background: rgba(17, 25, 38, 0.92);
+      max-width: 1040px;
+      background: rgba(17, 25, 38, 0.94);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px 20px;
+      padding: 14px 18px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -50,7 +50,7 @@
     .input-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       flex: 1;
     }
 
@@ -58,34 +58,39 @@
       background: #0b111a;
       border: 1px solid #2a3b52;
       color: var(--text);
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-radius: 10px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       outline: none;
     }
-    input { flex: 1; min-width: 220px; }
-    select { width: 110px; cursor: pointer; }
+    input[type="text"] { flex: 1; min-width: 200px; }
+    select { width: 95px; cursor: pointer; }
 
-    button {
+    button, .btn-file {
       background: linear-gradient(135deg, #1a9fff, #0284c7);
       color: #fff;
       border: none;
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
       transition: 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    button:hover { opacity: 0.92; transform: translateY(-1px); }
+    button:hover, .btn-file:hover { opacity: 0.92; transform: translateY(-1px); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-png { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-sec { background: #223046; border: 1px solid #334866; font-weight: 600; }
+    #jsonFile { display: none; }
 
     .status-msg {
       width: 100%;
-      max-width: 1020px;
+      max-width: 1040px;
       text-align: center;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--cyan);
       min-height: 20px;
     }
@@ -94,7 +99,7 @@
     /* Póster Exportable */
     #poster {
       width: 100%;
-      max-width: 1020px;
+      max-width: 1040px;
       background: linear-gradient(180deg, #101824 0%, #0b1018 100%);
       border: 1px solid rgba(102, 192, 244, 0.25);
       border-radius: 24px;
@@ -102,7 +107,7 @@
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
       display: flex;
       flex-direction: column;
-      gap: 28px;
+      gap: 26px;
     }
 
     .header-box {
@@ -128,6 +133,12 @@
       border: 2px solid var(--cyan);
       object-fit: cover;
       background: var(--card-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--cyan);
     }
 
     .pill {
@@ -220,6 +231,7 @@
       height: 135px;
       object-fit: cover;
       display: block;
+      background: #0b1018;
     }
 
     .g-body { padding: 14px; }
@@ -285,7 +297,7 @@
 
   <div class="search-bar">
     <div class="input-group">
-      <input type="text" id="userInput" value="Gabo459" placeholder="SteamID64, nombre personalizado (ej. Gabo459) o URL..." />
+      <input type="text" id="userInput" value="Gabo459" placeholder="SteamID64, nombre (ej. Gabo459) o URL..." />
       <select id="yearSelect">
         <option value="2026" selected>2026</option>
         <option value="2025">2025</option>
@@ -294,16 +306,20 @@
         <option value="2022">2022</option>
       </select>
       <button id="btnSearch" onclick="loadUserReplay()">Generar Resumen</button>
+      <label for="jsonFile" class="btn-file btn-sec">Subir JSON</label>
+      <input type="file" id="jsonFile" accept=".json" onchange="handleJsonUpload(event)" />
     </div>
     <button class="btn-png" onclick="downloadPoster()">⬇ Descargar PNG</button>
   </div>
 
-  <div class="status-msg" id="statusMsg">Ingresa cualquier usuario de Steam y el año que deseas consultar.</div>
+  <div class="status-msg" id="statusMsg">Mostrando Resumen 2026 precargado de Gabo459.</div>
 
   <div id="poster">
     <div class="header-box">
       <div class="user-identity">
-        <img id="avatarImg" class="user-avatar" src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg" crossorigin="anonymous" alt="Avatar">
+        <img id="avatarImg" class="user-avatar"
+             src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"
+             crossorigin="anonymous" alt="Avatar">
         <div>
           <span class="pill" id="yearBadge">STEAM REPLAY 2026</span>
           <h1 id="displayName">Gabo459</h1>
@@ -318,24 +334,24 @@
 
     <div class="kpi-row">
       <div class="kpi">
-        <strong id="kGames">--</strong>
+        <strong id="kGames">480</strong>
         <span>Juegos Jugados</span>
-        <small id="kNewGames">-- nuevos</small>
+        <small id="kNewGames">313 nuevos</small>
       </div>
       <div class="kpi">
-        <strong id="kAchievements">--</strong>
+        <strong id="kAchievements">2,278</strong>
         <span>Logros Desbloqueados</span>
-        <small id="kRare">-- raros</small>
+        <small id="kRare">830 raros • 58 conjuntos 100%</small>
       </div>
       <div class="kpi">
-        <strong id="kStreak">--</strong>
-        <span>Racha Máxima (Días)</span>
-        <small id="kStreakGames">-- juegos</small>
+        <strong id="kStreak">94 días</strong>
+        <span>Racha Máxima</span>
+        <small id="kStreakGames">145 juegos en racha</small>
       </div>
       <div class="kpi">
-        <strong id="kSessions">--</strong>
-        <span>Sesiones Totales</span>
-        <small id="kNewRelease">--% lanzamientos del año</small>
+        <strong id="kSessions">800+</strong>
+        <span>Sesiones Destacadas</span>
+        <small id="kNewRelease">3% en lanzamientos 2026</small>
       </div>
     </div>
 
@@ -351,9 +367,102 @@
   </div>
 
   <script>
-    // Cambia esta URL por la de tu Cloudflare Worker publicado
-    const WORKER_ENDPOINT = "https://steam-replay-proxy.TU-SUBDOMINIO.workers.dev";
+    // IMPORTANTE: Cambia esta URL por la de tu Worker real en Cloudflare
+    const WORKER_ENDPOINT = "https://steam-replay-proxy.ernestoygabo.workers.dev";
     const MONTH_NAMES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+    // Datos reales de Gabo459 (2026) precargados para que nunca salga vacío al entrar
+    const DEFAULT_GABO_2026 = {
+      steamId: "76561198088995406",
+      year: "2026",
+      profile: {
+        personaname: "Gabo459",
+        avatarfull: "https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"
+      },
+      appNames: {
+        570: "Dota 2",
+        2881650: "miniBONG",
+        812140: "Assassin's Creed® Odyssey",
+        2840770: "Avatar: Frontiers of Pandora",
+        489830: "The Elder Scrolls V: Skyrim",
+        356190: "Middle-earth: Shadow of War",
+        1297330: "Olija",
+        553850: "HELLDIVERS™ 2",
+        632360: "Risk of Rain 2",
+        1809540: "Nine Sols",
+        239030: "Papers, Please",
+        2344520: "Diablo® IV",
+        315210: "Suicide Squad: KTJL",
+        230410: "Warframe",
+        758190: "Dragon Cliff",
+        2357570: "Overwatch® 2",
+        976590: "Bus Simulator 21",
+        1515950: "Golf With Your Friends",
+        2072450: "Star Wars: Galactic War",
+        1593500: "Just Cause 4",
+        2322470: "Metal Slug Attack Reloaded",
+        601650: "Yu-Gi-Oh! Legacy of the Duelist",
+        1326470: "Sons Of The Forest",
+        2948470: "Desktop Defender",
+        1623730: "Palworld",
+        1601570: "The Alters",
+        1817070: "Marvel's Spider-Man Remastered",
+        1222700: "A Way Out",
+        447040: "Watch_Dogs® 2",
+        2835570: "Buckshot Roulette",
+        960090: "Bloons TD 6",
+        1817190: "Marvel's Spider-Man: Miles Morales",
+        1286320: "Exoprimal",
+        703080: "Planet Zoo",
+        629820: "Maneater",
+        287450: "Rise of Nations: Extended Ed.",
+        809890: "Shining Resonance Refrain",
+        813780: "Age of Empires II: DE",
+        803050: "Per Aspera",
+        2867300: "RuneScape: Dragonwilds",
+        1237950: "STAR WARS™ Battlefront™ II",
+        1151640: "Horizon Zero Dawn™",
+        2331030: "10 Million Pixels",
+        647830: "LEGO® Marvel Super Heroes 2",
+        1213700: "Bopl Battle",
+        2077750: "Friends vs Friends",
+        1222370: "Necromunda: Hired Gun",
+        2321470: "Deep Rock Galactic: Survivor"
+      },
+      stats: {
+        playtime_stats: {
+          total_stats: {
+            games_played: 480,
+            new_games_played: 313,
+            achievements_unlocked: 2278,
+            rare_achievements_unlocked: 830,
+            longest_consecutive_days: 94,
+            longest_consecutive_days_games: 145,
+            total_sessions: 1420,
+            new_releases_playtime_ratio: 0.03
+          },
+          game_summary: [
+            { appid: 570, relative_playtime: 0.26, sessions: 736, longest_consecutive_days: 54 },
+            { appid: 2881650, relative_playtime: 0.03, sessions: 19, longest_consecutive_days: 8 },
+            { appid: 812140, relative_playtime: 0.03, sessions: 45, longest_consecutive_days: 9 }
+          ],
+          months: [
+            { game_summary: [{ appid: 570, relative_playtime: 0.50 }, { appid: 2840770, relative_playtime: 0.24 }, { appid: 812140, relative_playtime: 0.12 }, { appid: 489830, relative_playtime: 0.06 }] },
+            { game_summary: [{ appid: 570, relative_playtime: 0.17 }, { appid: 2840770, relative_playtime: 0.06 }, { appid: 356190, relative_playtime: 0.05 }, { appid: 1297330, relative_playtime: 0.02 }] },
+            { game_summary: [{ appid: 570, relative_playtime: 0.29 }, { appid: 2344520, relative_playtime: 0.08 }, { appid: 315210, relative_playtime: 0.07 }, { appid: 230410, relative_playtime: 0.05 }] },
+            { game_summary: [{ appid: 2881650, relative_playtime: 0.47 }, { appid: 570, relative_playtime: 0.24 }, { appid: 758190, relative_playtime: 0.11 }, { appid: 2357570, relative_playtime: 0.04 }] },
+            { game_summary: [{ appid: 812140, relative_playtime: 0.27 }, { appid: 570, relative_playtime: 0.21 }, { appid: 2357570, relative_playtime: 0.08 }, { appid: 2072450, relative_playtime: 0.07 }] },
+            { game_summary: [{ appid: 1593500, relative_playtime: 0.30 }, { appid: 570, relative_playtime: 0.20 }, { appid: 2344520, relative_playtime: 0.09 }, { appid: 2357570, relative_playtime: 0.07 }] },
+            { game_summary: [{ appid: 570, relative_playtime: 0.25 }, { appid: 2948470, relative_playtime: 0.10 }, { appid: 1623730, relative_playtime: 0.03 }, { appid: 1601570, relative_playtime: 0.03 }] },
+            { game_summary: [{ appid: 570, relative_playtime: 0.37 }, { appid: 1623730, relative_playtime: 0.05 }, { appid: 1817070, relative_playtime: 0.03 }, { appid: 1222700, relative_playtime: 0.03 }] },
+            { game_summary: [{ appid: 570, relative_playtime: 0.13 }, { appid: 1817190, relative_playtime: 0.06 }, { appid: 1286320, relative_playtime: 0.02 }, { appid: 703080, relative_playtime: 0.02 }] },
+            { game_summary: [{ appid: 570, relative_playtime: 0.46 }, { appid: 629820, relative_playtime: 0.07 }, { appid: 287450, relative_playtime: 0.06 }, { appid: 809890, relative_playtime: 0.05 }] },
+            { game_summary: [{ appid: 570, relative_playtime: 0.34 }, { appid: 2322470, relative_playtime: 0.28 }, { appid: 1237950, relative_playtime: 0.08 }, { appid: 1151640, relative_playtime: 0.05 }] },
+            { game_summary: [{ appid: 570, relative_playtime: 0.71 }, { appid: 2331030, relative_playtime: 0.08 }, { appid: 647830, relative_playtime: 0.05 }, { appid: 1213700, relative_playtime: 0.04 }] }
+          ]
+        }
+      }
+    };
 
     async function loadUserReplay() {
       const user = document.getElementById("userInput").value.trim();
@@ -363,34 +472,63 @@
 
       if (!user) return;
 
+      // Si pide Gabo459 y 2026, y el Worker aún no responde, usar los datos precargados
+      if ((user.toLowerCase() === "gabo459" || user === "76561198088995406") && year === "2026") {
+        renderDashboard(DEFAULT_GABO_2026);
+      }
+
       btn.disabled = true;
       status.className = "status-msg";
-      status.textContent = `Buscando perfil y Resumen ${year} de "${user}"...`;
+      status.textContent = `Consultando Steam Replay ${year} para "${user}"...`;
 
       try {
         const res = await fetch(`${WORKER_ENDPOINT}?user=${encodeURIComponent(user)}&year=${year}`);
         const data = await res.json();
 
         if (!res.ok) {
-          throw new Error(data.error || "No se pudieron obtener los datos.");
+          throw new Error(data.error || `Error HTTP ${res.status}`);
         }
 
         renderDashboard(data);
-        status.textContent = `Resumen ${year} de ${data.profile?.personaname || data.steamId} cargado.`;
+        status.textContent = `Resumen ${year} de ${data.profile?.personaname || data.steamId} actualizado en vivo.`;
       } catch (err) {
         status.className = "status-msg error";
-        status.textContent = err.message;
+        status.textContent = `No se pudo conectar al Worker (${err.message}). Verifica la URL del Worker o sube un JSON local.`;
       } finally {
         btn.disabled = false;
       }
     }
 
+    function handleJsonUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const raw = JSON.parse(e.target.result);
+          const formatted = raw.stats ? raw : {
+            steamId: document.getElementById("userInput").value.trim() || "76561198088995406",
+            year: document.getElementById("yearSelect").value,
+            profile: { personaname: document.getElementById("userInput").value.trim() || "Jugador Steam" },
+            stats: raw.response?.stats || raw,
+            appNames: DEFAULT_GABO_2026.appNames
+          };
+          renderDashboard(formatted);
+          document.getElementById("statusMsg").className = "status-msg";
+          document.getElementById("statusMsg").textContent = `Archivo "${file.name}" cargado.`;
+        } catch (err) {
+          document.getElementById("statusMsg").className = "status-msg error";
+          document.getElementById("statusMsg").textContent = "El archivo JSON no es válido.";
+        }
+      };
+      reader.readAsText(file);
+    }
+
     function renderDashboard(data) {
-      const { steamId, year, profile, stats, appNames } = data;
+      const { steamId, year, profile, stats, appNames = {} } = data;
       const pt = stats.playtime_stats || {};
       const totals = pt.total_stats || {};
 
-      // Perfil
       document.getElementById("yearBadge").textContent = `STEAM REPLAY ${year}`;
       document.getElementById("displayName").textContent = profile?.personaname || steamId;
       document.getElementById("steamIdSub").textContent = `SteamID: ${steamId}`;
@@ -398,7 +536,6 @@
         document.getElementById("avatarImg").src = profile.avatarfull;
       }
 
-      // KPIs principales
       document.getElementById("kGames").textContent = (totals.games_played ?? 0).toLocaleString();
       document.getElementById("kNewGames").textContent = `${totals.new_games_played ?? 0} nuevos`;
       document.getElementById("kAchievements").textContent = (totals.achievements_unlocked ?? 0).toLocaleString();
@@ -407,9 +544,8 @@
       document.getElementById("kStreakGames").textContent = `${totals.longest_consecutive_days_games ?? 0} juegos en racha`;
       document.getElementById("kSessions").textContent = (totals.total_sessions ?? 0).toLocaleString();
       const newRelPct = Math.round((totals.new_releases_playtime_ratio || 0) * 100);
-      document.getElementById("kNewRelease").textContent = `${newRelPct}% en juegos de ${year}`;
+      document.getElementById("kNewRelease").textContent = `${newRelPct}% en lanzamientos ${year}`;
 
-      // Top 3 Juegos
       const top3 = (pt.game_summary || []).slice(0, 3);
       const topGrid = document.getElementById("topGamesGrid");
       topGrid.innerHTML = top3.map((g, i) => {
@@ -436,7 +572,6 @@
         `;
       }).join("");
 
-      // Mes a Mes
       const monthsData = pt.months || [];
       const monthsGrid = document.getElementById("monthsGrid");
       monthsGrid.innerHTML = MONTH_NAMES.map((mName, idx) => {
@@ -469,6 +604,9 @@
       a.href = canvas.toDataURL("image/png");
       a.click();
     }
+
+    // Renderizar inmediatamente al cargar la página
+    renderDashboard(DEFAULT_GABO_2026);
   </script>
 </body>
 </html>
