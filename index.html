@@ -701,7 +701,7 @@
 
   <div class="search-bar">
     <div class="input-group">
-      <input type="text" id="userInput" value="76561198088995406" placeholder="Usuario de Steam, URL de perfil, SteamID64 o Código de Amigo..." onkeydown="if(event.key==='Enter') loadUserReplay()" />
+      <input type="text" id="userInput" value="" placeholder="Usuario de Steam, URL de perfil, SteamID64 o Código de Amigo..." onkeydown="if(event.key==='Enter') loadUserReplay()" />
       <select id="yearSelect">
         <option value="2026" selected>2026</option>
         <option value="2025">2025</option>
@@ -755,7 +755,7 @@
             <div>
               <div class="replay-kicker" id="yearBadge">RESUMEN DEL AÑO 2026 EN STEAM</div>
               <h1>DE <span id="displayName">Steam User</span></h1>
-              <div class="hero-subline" id="steamIdSub">SteamID: 76561198088995406</div>
+              <div class="hero-subline" id="steamIdSub">SteamID: </div>
             </div>
           </div>
 
@@ -1894,7 +1894,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
-      const urlUser = params.get("user") || "76561198088995406";
+      const urlUser = params.get("user") || "";
       const urlYear = params.get("year") || "2026";
 
       document.getElementById("userInput").value = urlUser;
