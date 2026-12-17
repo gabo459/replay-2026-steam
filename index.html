@@ -80,6 +80,14 @@
       outline: none;
     }
     input[type="text"] { flex: 1; min-width: 240px; }
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
     input:focus, select:focus { border-color: var(--cyan); }
     select { width: 92px; cursor: pointer; }
 
@@ -100,7 +108,7 @@
       font-family: inherit;
     }
     button:hover, .btn-file:hover { opacity: 0.92; transform: translateY(-1px); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
     .btn-png { background: linear-gradient(135deg, #10b981, #059669); }
     .btn-sec { background: #223046; border: 1px solid #354b6b; font-weight: 600; }
     #dataFile { display: none; }
@@ -120,6 +128,8 @@
     .modal-card {
       width: 100%;
       max-width: 820px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: #111824;
       border: 1px solid var(--cyan);
       border-radius: 16px;
@@ -148,6 +158,130 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
+
+    /* Modal de exportación PNG */
+    .export-modal-card { max-width: 720px; }
+    .export-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .export-warn {
+      display: none;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+    }
+    .export-warn.show { display: block; }
+    .export-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .preset-chip {
+      background: #1b2838;
+      border: 1px solid rgba(102, 192, 244, 0.25);
+      color: #dbeafe;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .preset-chip:hover { border-color: var(--aqua); color: #fff; }
+    .export-groups {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .export-group {
+      background: #0d131d;
+      border: 1px solid rgba(102, 192, 244, 0.14);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .export-group-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 2px;
+    }
+    .export-opt {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .export-opt-row {
+      justify-content: space-between;
+      cursor: default;
+    }
+    .export-mini-select {
+      width: 82px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+    .export-mini-select:disabled { opacity: 0.45; cursor: not-allowed; }
+    .export-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .export-live-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #b7c6d9;
+      cursor: pointer;
+      user-select: none;
+    }
+    .export-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .export-count {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    /* Barra de aviso cuando hay filtros ocultos en la vista live */
+    .active-filter-bar {
+      display: none;
+      width: 100%;
+      max-width: 1120px;
+      background: rgba(26, 159, 255, 0.14);
+      border: 1px solid rgba(52, 243, 254, 0.34);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      color: #e0f2fe;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .active-filter-bar.show { display: flex; }
+
+    /* Clases utilitarias para ocultar secciones y reajustar rejillas */
+    .export-hidden { display: none !important; }
+    .export-single-col { grid-template-columns: 1fr !important; }
+    .export-no-border { border-bottom: none !important; }
 
     .helper-banner {
       width: 100%;
@@ -689,6 +823,9 @@
       .steam-extras-grid, .comp-layout, .radar-social-grid, .spot-card { grid-template-columns: 1fr; }
       .months-grid { grid-template-columns: repeat(2, 1fr); }
     }
+    @media (max-width: 680px) {
+      .export-groups { grid-template-columns: 1fr; }
+    }
     @media (max-width: 560px) {
       .months-grid, .months-grid.chrono-mode { grid-template-columns: 1fr; }
       .replay-hero, .poster-body { padding: 20px; }
@@ -716,9 +853,10 @@
     <button type="button" class="btn-sec" id="btnCoverMode" onclick="toggleCoverMode()">🖼 Portada: Póster</button>
     <button type="button" class="btn-sec" onclick="openJsonModal()">🔍 JSON</button>
     <button type="button" class="btn-sec" onclick="copyShareLink()">🔗 Compartir</button>
-    <button type="button" class="btn-png" onclick="downloadPoster()">⬇ PNG</button>
+    <button type="button" class="btn-png" onclick="openExportModal()">⬇ PNG</button>
   </div>
 
+  <!-- Modal JSON -->
   <div class="modal-backdrop" id="jsonModal" onclick="if(event.target===this) closeJsonModal()">
     <div class="modal-card">
       <div class="modal-head">
@@ -732,6 +870,77 @@
     </div>
   </div>
 
+  <!-- Modal Personalizar Exportación PNG -->
+  <div class="modal-backdrop" id="exportModal" onclick="if(event.target===this) closeExportModal()">
+    <div class="modal-card export-modal-card">
+      <div class="modal-head">
+        <div>
+          <strong>Personalizar imagen PNG</strong>
+          <div class="export-sub">Desmarca las partes que no quieras incluir en el póster descargado</div>
+        </div>
+        <button type="button" class="btn-sec" onclick="closeExportModal()">Cerrar ✕</button>
+      </div>
+
+      <div class="export-warn" id="exportWarn">
+        Primero carga un perfil de Steam o sube un archivo HTML / JSON antes de descargar el PNG.
+      </div>
+
+      <div class="export-presets">
+        <button type="button" class="preset-chip" onclick="applyExportPreset('all')">Todo</button>
+        <button type="button" class="preset-chip" onclick="applyExportPreset('compact')">Compacto</button>
+        <button type="button" class="preset-chip" onclick="applyExportPreset('hero')">Solo cabecera</button>
+        <button type="button" class="preset-chip" onclick="applyExportPreset('noMonths')">Sin mes a mes</button>
+      </div>
+
+      <div class="export-groups">
+        <div class="export-group">
+          <div class="export-group-title">Cabecera</div>
+          <label class="export-opt"><input type="checkbox" data-export-key="heroMosaic" onchange="onExportOptionChange()" /><span>Mosaico de fondo</span></label>
+          <label class="export-opt"><input type="checkbox" data-export-key="steamId" onchange="onExportOptionChange()" /><span>SteamID y horas registradas</span></label>
+          <label class="export-opt"><input type="checkbox" data-export-key="heroCta" onchange="onExportOptionChange()" /><span>Botón «Abrir en Steam» y años</span></label>
+          <label class="export-opt"><input type="checkbox" data-export-key="intro" onchange="onExportOptionChange()" /><span>Frase de introducción</span></label>
+          <label class="export-opt"><input type="checkbox" data-export-key="kpis" onchange="onExportOptionChange()" /><span>Tarjetas KPI (juegos, logros, racha)</span></label>
+          <label class="export-opt"><input type="checkbox" data-export-key="top3" onchange="onExportOptionChange()" /><span>Tarjetas Top 3 del año</span></label>
+        </div>
+
+        <div class="export-group">
+          <div class="export-group-title">Secciones del resumen</div>
+          <label class="export-opt"><input type="checkbox" data-export-key="platform" onchange="onExportOptionChange()" /><span>Tiempo por plataforma</span></label>
+          <label class="export-opt"><input type="checkbox" data-export-key="streak" onchange="onExportOptionChange()" /><span>Racha más larga con carátulas</span></label>
+          <label class="export-opt"><input type="checkbox" data-export-key="monthlyChart" onchange="onExportOptionChange()" /><span>Ritmo de juego (gráfico 12 meses)</span></label>
+          <label class="export-opt"><input type="checkbox" data-export-key="median" onchange="onExportOptionChange()" /><span>Comparativa vs mediana</span></label>
+          <label class="export-opt"><input type="checkbox" data-export-key="donut" onchange="onExportOptionChange()" /><span>Gráfico de lanzamientos (dona)</span></label>
+          <label class="export-opt"><input type="checkbox" data-export-key="radar" onchange="onExportOptionChange()" /><span>Eres lo que juegas (radar)</span></label>
+          <label class="export-opt"><input type="checkbox" data-export-key="social" onchange="onExportOptionChange()" /><span>En cifras (comunidad / Workshop)</span></label>
+          <div class="export-opt export-opt-row">
+            <label style="display:flex; align-items:center; gap:9px; cursor:pointer; flex:1;">
+              <input type="checkbox" data-export-key="spotlight" onchange="onExportOptionChange()" />
+              <span>Juegos en detalle</span>
+            </label>
+            <select id="exportSpotlightCount" class="export-mini-select" onchange="onExportOptionChange()">
+              <option value="5">Top 5</option>
+              <option value="3">Top 3</option>
+              <option value="1">Top 1</option>
+            </select>
+          </div>
+          <label class="export-opt"><input type="checkbox" data-export-key="months" onchange="onExportOptionChange()" /><span>Actividad mes a mes (cuadrícula)</span></label>
+        </div>
+      </div>
+
+      <div class="export-footer">
+        <label class="export-live-toggle">
+          <input type="checkbox" id="exportApplyLive" onchange="onExportOptionChange()" />
+          <span>Ocultar también en la página</span>
+        </label>
+        <div class="export-actions">
+          <span class="export-count" id="exportCount">15 / 15</span>
+          <button type="button" class="btn-sec" onclick="closeExportModal()">Cancelar</button>
+          <button type="button" class="btn-png" id="btnConfirmPng" onclick="downloadPosterFromModal()">⬇ Descargar PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="helper-banner">
     <span><strong>1.</strong> Pon tu Resumen en <strong>«Pública»</strong> desde <a href="https://store.steampowered.com/replay" target="_blank" rel="noopener">store.steampowered.com/replay ↗</a> (botón Compartir).</span>
     <span><strong>2.</strong> Si está en Privado, guarda tu Replay con <strong>Ctrl + S</strong> (HTML) y súbelo con <strong>Subir HTML / JSON</strong>.</span>
@@ -739,8 +948,16 @@
 
   <div class="status-msg" id="statusMsg">Listo para consultar cualquier perfil de Steam.</div>
 
+  <div class="active-filter-bar" id="activeFilterBar" data-html2canvas-ignore="true">
+    <span id="activeFilterText">Vista personalizada activa.</span>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn-sec" style="padding:5px 10px; font-size:0.78rem;" onclick="openExportModal()">Editar secciones</button>
+      <button type="button" style="padding:5px 10px; font-size:0.78rem;" onclick="resetAllSectionsVisible()">Mostrar todo</button>
+    </div>
+  </div>
+
   <div id="poster">
-    <div class="replay-hero">
+    <div class="replay-hero" id="replayHero">
       <div class="hero-mosaic" id="heroMosaic"></div>
       <div class="hero-overlay"></div>
 
@@ -759,7 +976,7 @@
             </div>
           </div>
 
-          <div class="hero-cta">
+          <div class="hero-cta" id="heroCta">
             <a id="officialReplayLink" class="steam-official-btn" href="https://store.steampowered.com/replay" target="_blank" rel="noopener">
               Abrir en Steam ↗
             </a>
@@ -775,7 +992,7 @@
       </div>
     </div>
 
-    <div class="poster-body">
+    <div class="poster-body" id="posterBody">
       <div class="steam-extras-grid" id="steamExtrasGrid">
         <div class="panel-box" id="platformSection">
           <div class="steam-kicker-label">
@@ -794,7 +1011,7 @@
         </div>
       </div>
 
-      <div class="panel-box">
+      <div class="panel-box" id="monthlyOverviewSection">
         <div class="sec-header-row">
           <div>
             <h2>Ritmo de juego durante el año</h2>
@@ -808,14 +1025,14 @@
         <div class="month-detail-box" id="monthlyOverviewDetail"></div>
       </div>
 
-      <div>
+      <div id="compSection">
         <div class="sec-header">
           <h2 id="compTitle">Análisis comparativo</h2>
           <p id="compSub">Comparación frente a la mediana de la comunidad de Steam</p>
         </div>
-        <div class="comp-layout">
-          <div class="panel-box"><div class="median-list" id="medianBars"></div></div>
-          <div class="panel-box">
+        <div class="comp-layout" id="compLayout">
+          <div class="panel-box" id="medianPanel"><div class="median-list" id="medianBars"></div></div>
+          <div class="panel-box" id="donutPanel">
             <div class="donut-legend">
               <span><i class="leg-dot" style="background:#34f3fe"></i>Juegos nuevos</span>
               <span><i class="leg-dot" style="background:#ff6b6b"></i>Recientes</span>
@@ -826,8 +1043,8 @@
         </div>
       </div>
 
-      <div class="radar-social-grid">
-        <div class="panel-box">
+      <div class="radar-social-grid" id="radarSocialSection">
+        <div class="panel-box" id="radarPanel">
           <div class="sec-header">
             <h2>Eres lo que juegas</h2>
             <p id="radarSub">Tipos de juegos a los que dedicó más tiempo</p>
@@ -835,7 +1052,7 @@
           <div class="radar-container" id="radarChartBox"></div>
         </div>
 
-        <div class="panel-box">
+        <div class="panel-box" id="socialPanel">
           <div class="sec-header">
             <h2>En cifras</h2>
             <p>Actividad en la comunidad y Workshop de Steam</p>
@@ -844,7 +1061,7 @@
         </div>
       </div>
 
-      <div>
+      <div id="spotlightSection">
         <div class="sec-header">
           <h2 id="spotlightTitle">Juegos más jugados en detalle</h2>
           <p>Desglose de sesiones, rachas, horas y distribución mensual</p>
@@ -852,7 +1069,7 @@
         <div class="spotlight-list" id="spotlightList"></div>
       </div>
 
-      <div>
+      <div id="monthsSection">
         <div class="months-toolbar">
           <div class="sec-header" style="margin-bottom:0">
             <h2 id="monthsTitle">Actividad mes a mes</h2>
@@ -873,9 +1090,285 @@
     const MONTH_NAMES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
     const MONTH_SHORT = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
     const AVAILABLE_YEARS = ["2022", "2023", "2024", "2025", "2026"];
+    const EXPORT_PREFS_KEY = "steamReplayExportPrefs_v1";
+    const EXPORT_KEYS = [
+      "heroMosaic", "steamId", "heroCta", "intro", "kpis", "top3",
+      "platform", "streak", "monthlyChart", "median", "donut",
+      "radar", "social", "spotlight", "months"
+    ];
+    const DEFAULT_EXPORT_PREFS = {
+      heroMosaic: true,
+      steamId: true,
+      heroCta: true,
+      intro: true,
+      kpis: true,
+      top3: true,
+      platform: true,
+      streak: true,
+      monthlyChart: true,
+      median: true,
+      donut: true,
+      radar: true,
+      social: true,
+      spotlight: true,
+      spotlightCount: 5,
+      months: true,
+      applyLive: false
+    };
+
     let lastPayload = null;
     let coverMode = "poster"; // "poster" (600x900) | "header" (460x215)
     let activeMonthRenderFn = null;
+    let exportPrefs = loadExportPrefs();
+
+    function loadExportPrefs() {
+      const prefs = { ...DEFAULT_EXPORT_PREFS };
+      try {
+        const raw = localStorage.getItem(EXPORT_PREFS_KEY);
+        if (!raw) return prefs;
+        const parsed = JSON.parse(raw);
+        EXPORT_KEYS.forEach((k) => {
+          if (typeof parsed[k] === "boolean") prefs[k] = parsed[k];
+        });
+        if ([1, 3, 5].includes(Number(parsed.spotlightCount))) {
+          prefs.spotlightCount = Number(parsed.spotlightCount);
+        }
+        if (typeof parsed.applyLive === "boolean") {
+          prefs.applyLive = parsed.applyLive;
+        }
+      } catch {}
+      return prefs;
+    }
+
+    function saveExportPrefs() {
+      try {
+        localStorage.setItem(EXPORT_PREFS_KEY, JSON.stringify(exportPrefs));
+      } catch {}
+    }
+
+    function syncExportModalUI() {
+      EXPORT_KEYS.forEach((k) => {
+        const input = document.querySelector(`#exportModal input[data-export-key="${k}"]`);
+        if (input) input.checked = Boolean(exportPrefs[k]);
+      });
+      const countSelect = document.getElementById("exportSpotlightCount");
+      countSelect.value = String(exportPrefs.spotlightCount);
+      countSelect.disabled = !exportPrefs.spotlight;
+      document.getElementById("exportApplyLive").checked = Boolean(exportPrefs.applyLive);
+
+      const enabled = EXPORT_KEYS.filter((k) => exportPrefs[k]).length;
+      document.getElementById("exportCount").textContent = `${enabled} / ${EXPORT_KEYS.length}`;
+
+      const hasData = Boolean(lastPayload);
+      document.getElementById("exportWarn").classList.toggle("show", !hasData);
+      document.getElementById("btnConfirmPng").disabled = !hasData;
+    }
+
+    function openExportModal() {
+      syncExportModalUI();
+      document.getElementById("exportModal").classList.add("open");
+    }
+
+    function closeExportModal() {
+      document.getElementById("exportModal").classList.remove("open");
+    }
+
+    function onExportOptionChange() {
+      EXPORT_KEYS.forEach((k) => {
+        const input = document.querySelector(`#exportModal input[data-export-key="${k}"]`);
+        if (input) exportPrefs[k] = input.checked;
+      });
+      exportPrefs.spotlightCount = Number(document.getElementById("exportSpotlightCount").value) || 5;
+      exportPrefs.applyLive = document.getElementById("exportApplyLive").checked;
+      saveExportPrefs();
+      syncExportModalUI();
+      applyLivePreview();
+    }
+
+    function applyExportPreset(preset) {
+      if (preset === "all") {
+        Object.assign(exportPrefs, { ...DEFAULT_EXPORT_PREFS, applyLive: exportPrefs.applyLive });
+      } else if (preset === "compact") {
+        Object.assign(exportPrefs, {
+          heroMosaic: true,
+          steamId: false,
+          heroCta: false,
+          intro: false,
+          kpis: true,
+          top3: true,
+          platform: false,
+          streak: false,
+          monthlyChart: true,
+          median: false,
+          donut: false,
+          radar: true,
+          social: false,
+          spotlight: true,
+          spotlightCount: 3,
+          months: false
+        });
+      } else if (preset === "hero") {
+        Object.assign(exportPrefs, {
+          heroMosaic: true,
+          steamId: true,
+          heroCta: false,
+          intro: true,
+          kpis: true,
+          top3: true,
+          platform: false,
+          streak: false,
+          monthlyChart: false,
+          median: false,
+          donut: false,
+          radar: false,
+          social: false,
+          spotlight: false,
+          months: false
+        });
+      } else if (preset === "noMonths") {
+        EXPORT_KEYS.forEach((k) => { exportPrefs[k] = k !== "months"; });
+        exportPrefs.spotlightCount = 5;
+      }
+      saveExportPrefs();
+      syncExportModalUI();
+      applyLivePreview();
+    }
+
+    function resetAllSectionsVisible() {
+      Object.assign(exportPrefs, { ...DEFAULT_EXPORT_PREFS, applyLive: false });
+      saveExportPrefs();
+      syncExportModalUI();
+      applyLivePreview();
+    }
+
+    function applyLivePreview() {
+      const poster = document.getElementById("poster");
+      const active = Boolean(exportPrefs.applyLive);
+      const toggle = (el, show) => { if (el) el.classList.toggle("export-hidden", active && !show); };
+      const singleCol = (el, isSingle) => { if (el) el.classList.toggle("export-single-col", active && isSingle); };
+
+      toggle(document.getElementById("heroMosaic"), exportPrefs.heroMosaic);
+      toggle(document.getElementById("steamIdSub"), exportPrefs.steamId);
+      toggle(document.getElementById("heroCta"), exportPrefs.heroCta);
+      toggle(document.getElementById("introHeadline"), exportPrefs.intro);
+
+      document.querySelectorAll('#highlightsGrid [data-export-part="kpis"]').forEach(el => toggle(el, exportPrefs.kpis));
+      document.querySelectorAll('#highlightsGrid [data-export-part="top3"]').forEach(el => toggle(el, exportPrefs.top3));
+      toggle(document.getElementById("highlightsGrid"), exportPrefs.kpis || exportPrefs.top3);
+
+      toggle(document.getElementById("platformSection"), exportPrefs.platform);
+      toggle(document.getElementById("streakBannerSection"), exportPrefs.streak);
+      const extrasCount = (exportPrefs.platform ? 1 : 0) + (exportPrefs.streak ? 1 : 0);
+      toggle(document.getElementById("steamExtrasGrid"), extrasCount > 0);
+      singleCol(document.getElementById("steamExtrasGrid"), extrasCount === 1);
+
+      toggle(document.getElementById("monthlyOverviewSection"), exportPrefs.monthlyChart);
+
+      toggle(document.getElementById("medianPanel"), exportPrefs.median);
+      toggle(document.getElementById("donutPanel"), exportPrefs.donut);
+      const compCount = (exportPrefs.median ? 1 : 0) + (exportPrefs.donut ? 1 : 0);
+      toggle(document.getElementById("compSection"), compCount > 0);
+      singleCol(document.getElementById("compLayout"), compCount === 1);
+
+      toggle(document.getElementById("radarPanel"), exportPrefs.radar);
+      toggle(document.getElementById("socialPanel"), exportPrefs.social);
+      const rsCount = (exportPrefs.radar ? 1 : 0) + (exportPrefs.social ? 1 : 0);
+      toggle(document.getElementById("radarSocialSection"), rsCount > 0);
+      singleCol(document.getElementById("radarSocialSection"), rsCount === 1);
+
+      toggle(document.getElementById("spotlightSection"), exportPrefs.spotlight);
+      document.querySelectorAll("#spotlightList .spot-card").forEach((card, idx) => {
+        toggle(card, exportPrefs.spotlight && idx < exportPrefs.spotlightCount);
+      });
+
+      toggle(document.getElementById("monthsSection"), exportPrefs.months);
+
+      const hasAnyBody = extrasCount > 0 || exportPrefs.monthlyChart || compCount > 0 ||
+        rsCount > 0 || exportPrefs.spotlight || exportPrefs.months;
+      toggle(document.getElementById("posterBody"), hasAnyBody);
+      poster.querySelector("#replayHero")?.classList.toggle("export-no-border", active && !hasAnyBody);
+
+      const hiddenCount = EXPORT_KEYS.filter((k) => !exportPrefs[k]).length +
+        (exportPrefs.spotlight && exportPrefs.spotlightCount < 5 ? 1 : 0);
+      const bar = document.getElementById("activeFilterBar");
+      bar.classList.toggle("show", active && hiddenCount > 0);
+      if (active && hiddenCount > 0) {
+        document.getElementById("activeFilterText").textContent =
+          `Vista personalizada activa (${EXPORT_KEYS.filter(k => exportPrefs[k]).length} / ${EXPORT_KEYS.length} bloques visibles${exportPrefs.spotlight && exportPrefs.spotlightCount < 5 ? ` · Top ${exportPrefs.spotlightCount}` : ""}).`;
+      }
+    }
+
+    function stripExcludedFromClone(clone, prefs) {
+      // Limpia clases de previsualización live y aplica las selecciones directamente
+      clone.querySelectorAll(".export-hidden").forEach(el => el.classList.remove("export-hidden"));
+      clone.querySelectorAll(".export-single-col").forEach(el => el.classList.remove("export-single-col"));
+      clone.querySelector("#replayHero")?.classList.remove("export-no-border");
+
+      const removeSel = (sel) => clone.querySelector(sel)?.remove();
+
+      if (!prefs.heroMosaic) removeSel("#heroMosaic");
+      if (!prefs.steamId) removeSel("#steamIdSub");
+      if (!prefs.heroCta) removeSel("#heroCta");
+      if (!prefs.intro) removeSel("#introHeadline");
+
+      if (!prefs.kpis) clone.querySelectorAll('#highlightsGrid [data-export-part="kpis"]').forEach(el => el.remove());
+      if (!prefs.top3) clone.querySelectorAll('#highlightsGrid [data-export-part="top3"]').forEach(el => el.remove());
+      if (!prefs.kpis && !prefs.top3) removeSel("#highlightsGrid");
+
+      const extras = clone.querySelector("#steamExtrasGrid");
+      if (!prefs.platform) removeSel("#platformSection");
+      if (!prefs.streak) removeSel("#streakBannerSection");
+      const extrasCount = (prefs.platform ? 1 : 0) + (prefs.streak ? 1 : 0);
+      if (extras) {
+        if (extrasCount === 0) extras.remove();
+        else if (extrasCount === 1) extras.style.gridTemplateColumns = "1fr";
+      }
+
+      if (!prefs.monthlyChart) removeSel("#monthlyOverviewSection");
+
+      const compSec = clone.querySelector("#compSection");
+      const compLayout = clone.querySelector("#compLayout");
+      if (!prefs.median) removeSel("#medianPanel");
+      if (!prefs.donut) removeSel("#donutPanel");
+      const compCount = (prefs.median ? 1 : 0) + (prefs.donut ? 1 : 0);
+      if (compSec) {
+        if (compCount === 0) compSec.remove();
+        else if (compCount === 1 && compLayout) compLayout.style.gridTemplateColumns = "1fr";
+      }
+
+      const rsSec = clone.querySelector("#radarSocialSection");
+      if (!prefs.radar) removeSel("#radarPanel");
+      if (!prefs.social) removeSel("#socialPanel");
+      const rsCount = (prefs.radar ? 1 : 0) + (prefs.social ? 1 : 0);
+      if (rsSec) {
+        if (rsCount === 0) rsSec.remove();
+        else if (rsCount === 1) rsSec.style.gridTemplateColumns = "1fr";
+      }
+
+      if (!prefs.spotlight) {
+        removeSel("#spotlightSection");
+      } else {
+        clone.querySelectorAll("#spotlightList .spot-card").forEach((card, idx) => {
+          if (idx >= prefs.spotlightCount) card.remove();
+        });
+      }
+
+      if (!prefs.months) removeSel("#monthsSection");
+
+      const hasAnyBody = extrasCount > 0 || prefs.monthlyChart || compCount > 0 ||
+        rsCount > 0 || prefs.spotlight || prefs.months;
+      if (!hasAnyBody) {
+        removeSel("#posterBody");
+        const hero = clone.querySelector("#replayHero");
+        if (hero) hero.style.borderBottom = "none";
+      }
+    }
+
+    async function downloadPosterFromModal() {
+      if (!lastPayload) return;
+      closeExportModal();
+      await downloadPoster();
+    }
 
     function escapeHtml(str) {
       return String(str ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -1063,6 +1556,7 @@
       const year = document.getElementById("yearSelect").value;
       const shareUrl = new URL(window.location.href);
       if (user) shareUrl.searchParams.set("user", user);
+      else shareUrl.searchParams.delete("user");
       shareUrl.searchParams.set("year", year);
       navigator.clipboard?.writeText(shareUrl.toString()).then(() => {
         const status = document.getElementById("statusMsg");
@@ -1192,7 +1686,6 @@
       const byNumbers = pt.by_numbers || {};
       const isPosterMode = coverMode === "poster";
 
-      // Mapas auxiliares por appid desde pt.games y suma de segundos mensuales
       const gameExtraMap = {};
       if (Array.isArray(pt.games)) {
         pt.games.forEach(item => {
@@ -1229,7 +1722,6 @@
       const totalSessions = Number(totals.total_sessions || 0);
       const avgSessionHrs = totalSessions > 0 ? totalYearHours / totalSessions : 0;
 
-      // Cabecera
       document.getElementById("yearBadge").textContent = `RESUMEN DEL AÑO ${year} EN STEAM`;
       document.getElementById("displayName").textContent = userName;
       document.getElementById("steamIdSub").textContent = totalYearHours > 0
@@ -1256,7 +1748,6 @@
       document.getElementById("monthsTitle").textContent = `Mira a qué juegos jugó ${userName} este año`;
       document.getElementById("monthlyChartSub").textContent = `Distribución mensual del tiempo registrado de ${userName} en ${year}`;
 
-      // Mosaico hero
       const mosaicIds = Array.from(new Set(sortedGames.map(g => g.appid))).slice(0, 12);
       while (mosaicIds.length > 0 && mosaicIds.length < 12) {
         mosaicIds.push(...mosaicIds.slice(0, 12 - mosaicIds.length));
@@ -1267,7 +1758,6 @@
         return `<img src="${escapeHtml(hero)}" alt="" data-fallback="${escapeHtml(header)}" data-hide-on-error="1">`;
       }).join("");
 
-      // KPIs principales
       const nonDemoGames = sortedGames.filter(g => !g.demo && !g.playtest);
       const gamesPlayed = findMetric(summaryStats, ["total_games_played", "num_games_played", "games_played"], nonDemoGames.length || sortedGames.length);
       const newGames = findMetric(summaryStats, ["new_games_played", "total_new_games_played", "num_new_games"],
@@ -1317,7 +1807,7 @@
         const posterImg = getAssetUrl(g.appid, appAssets, "poster");
 
         return `
-          <div class="hl-card top-game-card ${isPosterMode ? "is-poster" : ""}">
+          <div class="hl-card top-game-card ${isPosterMode ? "is-poster" : ""}" data-export-part="top3">
             <img class="hl-card-bg" src="${escapeHtml(heroImg)}" alt="${escapeHtml(gName)}" data-fallback="${escapeHtml(headerImg)}" data-hide-on-error="1">
             <div class="hl-card-grad"></div>
             <div class="hl-inner">
@@ -1342,7 +1832,7 @@
       }).join("");
 
       document.getElementById("highlightsGrid").innerHTML = `
-        <div class="hl-card card-games">
+        <div class="hl-card card-games" data-export-part="kpis">
           <div class="hl-inner">
             <div>
               <div class="hl-big">${Number(gamesPlayed).toLocaleString("es-PE")}</div>
@@ -1357,7 +1847,7 @@
           </div>
         </div>
 
-        <div class="hl-card card-ach">
+        <div class="hl-card card-ach" data-export-part="kpis">
           <div class="hl-inner">
             <div>
               <div class="hl-big">${Number(achievements).toLocaleString("es-PE")}</div>
@@ -1371,7 +1861,7 @@
           </div>
         </div>
 
-        <div class="hl-card card-streak">
+        <div class="hl-card card-streak" data-export-part="kpis">
           <div class="hl-inner">
             <div>
               <div class="hl-big">${Number(longestStreak).toLocaleString("es-PE")} días</div>
@@ -1388,7 +1878,6 @@
         ${top3CardsHtml}
       `;
 
-      // Bloque Plataforma / Sesiones
       const osItems = [
         { label: "Windows", value: Number(totals.windows_sessions || 0), color: "#66c0f4" },
         { label: "Steam Deck", value: Number(totals.deck_sessions || 0), color: "#ff9a3c" },
@@ -1418,7 +1907,6 @@
         </div>
       ` : `<p style="font-size:0.84rem; color:var(--muted);">Sin desglose de plataformas en este resumen.</p>`;
 
-      // Bloque Racha + juegos en racha
       document.getElementById("streakRangeMeta").textContent =
         streakRangeLabel || `${Number(longestStreak).toLocaleString("es-PE")} días seguidos`;
 
@@ -1435,7 +1923,6 @@
         </div>
       ` : `<p style="font-size:0.84rem; color:var(--muted);">Racha registrada: <strong>${Number(longestStreak).toLocaleString("es-PE")} días consecutivos</strong>.</p>`;
 
-      // Procesar los 12 meses ordenados por rtime_month
       const processedMonths = MONTH_NAMES.map((mName, idx) => {
         const mObj = monthsByCalendarIdx[idx];
         if (!mObj) return { idx, mName, sec: 0, hours: 0, sessions: 0, yearPct: 0, items: [] };
@@ -1495,7 +1982,6 @@
         };
       });
 
-      // Gráfico de barras mensual interactivo (12 meses)
       const hasHoursData = processedMonths.some(m => m.hours > 0);
       const metricValues = processedMonths.map(m => hasHoursData ? m.hours : m.yearPct);
       const maxMonthVal = Math.max(...metricValues, 1);
@@ -1563,7 +2049,6 @@
       });
       activeMonthRenderFn(peakMonthIdx);
 
-      // Análisis comparativo con percentiles y medianas oficiales de by_numbers
       const calcPercentile = (val, median) => {
         if (val <= 0) return 5;
         if (val <= median) return Math.round((val / median) * 50);
@@ -1626,7 +2111,6 @@
         </div>
       `;
 
-      // Gráfico de radar usando tag_weight real de tag_stats.stats
       const rawTags = Array.isArray(pt.tag_stats?.stats) ? pt.tag_stats.stats : [];
       const radarItems = rawTags.slice(0, 6).map((t, i) => {
         const tid = t.tag_id ?? t.tagid;
@@ -1637,7 +2121,6 @@
       });
       document.getElementById("radarChartBox").innerHTML = buildRadarSvg(radarItems);
 
-      // En cifras (by_numbers)
       const csRoot = { ...summaryStats, ...byNumbers, ...(communityStats || {}) };
       const socialItems = [
         { label: "Suscripciones a artículos del Workshop", val: findMetric(csRoot, ["workshop_subscriptions", "num_workshop_subscriptions"], 0) },
@@ -1660,7 +2143,6 @@
         </div>
       `).join("");
 
-      // Top 5 juegos en detalle (Spotlight)
       const top5 = sortedGames.slice(0, 5);
       document.getElementById("spotlightList").innerHTML = top5.map((g, idx) => {
         const extra = gameExtraMap[g.appid] || {};
@@ -1720,7 +2202,6 @@
         `;
       }).join("");
 
-      // Cuadrícula de 12 meses
       document.getElementById("monthsGrid").innerHTML = processedMonths.map((pm, idx) => {
         const { mName, items, hours } = pm;
         const isPeak = idx === peakMonthIdx && metricValues[idx] > 0;
@@ -1756,6 +2237,7 @@
       }).join("");
 
       bindImageFallbacks(document.getElementById("poster"));
+      applyLivePreview();
     }
 
     function buildDonutSvg(newPct, recPct, oldPct) {
@@ -1865,6 +2347,9 @@
       clone.style.top = "0";
       clone.style.width = original.offsetWidth + "px";
 
+      // Quita secciones ocultas antes de pedir imágenes al proxy
+      stripExcludedFromClone(clone, exportPrefs);
+
       clone.querySelectorAll("img").forEach(img => {
         if (img.style.display === "none" || img.style.visibility === "hidden") return;
         const src = img.getAttribute("src");
@@ -1892,7 +2377,15 @@
       }
     }
 
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeJsonModal();
+        closeExportModal();
+      }
+    });
+
     window.addEventListener("DOMContentLoaded", () => {
+      syncExportModalUI();
       const params = new URLSearchParams(window.location.search);
       const urlUser = params.get("user") || "";
       const urlYear = params.get("year") || "2026";
