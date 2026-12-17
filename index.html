@@ -8,36 +8,46 @@
   <style>
     :root {
       --bg: #0b0e14;
-      --surface: #141a24;
-      --surface-2: #1b2433;
+      --steam-deep: #0e141b;
+      --steam-mid: #171d25;
+      --steam-panel: #1b2838;
+      --surface: rgba(20, 28, 40, 0.88);
+      --surface-2: rgba(27, 40, 56, 0.78);
       --cyan: #66c0f4;
       --aqua: #34f3fe;
       --blue: #1a9fff;
-      --coral: #d67070;
+      --coral: #ff6b6b;
+      --amber: #ff9a3c;
       --gold: #f4d760;
       --green: #4ade80;
+      --violet: #9b87f5;
       --text: #f3f6fa;
       --muted: #93a3b8;
-      --border: rgba(102, 192, 244, 0.16);
+      --border: rgba(102, 192, 244, 0.18);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #1a2c47 0%, var(--bg) 55%);
+      font-family: "Motiva Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse 85% 50% at 15% 0%, rgba(26, 159, 255, 0.2), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 88% 8%, rgba(255, 107, 107, 0.14), transparent 58%),
+        linear-gradient(180deg, #1b2838 0%, #10161f 42%, var(--bg) 100%);
       color: var(--text);
       padding: 20px 14px 64px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 14px;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
     }
 
     .search-bar {
       width: 100%;
       max-width: 1120px;
-      background: rgba(20, 26, 36, 0.94);
+      background: rgba(16, 22, 31, 0.94);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -87,6 +97,7 @@
       align-items: center;
       gap: 6px;
       text-decoration: none;
+      font-family: inherit;
     }
     button:hover, .btn-file:hover { opacity: 0.92; transform: translateY(-1px); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -141,7 +152,7 @@
     .helper-banner {
       width: 100%;
       max-width: 1120px;
-      background: rgba(27, 36, 51, 0.72);
+      background: rgba(23, 29, 37, 0.82);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 16px;
@@ -166,14 +177,17 @@
     }
     .status-msg.error { color: #f87171; }
 
+    /* Póster principal estilo Steam Replay */
     #poster {
       width: 100%;
       max-width: 1120px;
-      background: #0f141d;
-      border: 1px solid rgba(102, 192, 244, 0.24);
+      background:
+        radial-gradient(ellipse 90% 45% at 50% 0%, rgba(26, 159, 255, 0.14), transparent 55%),
+        linear-gradient(180deg, #16202d 0%, #10161f 35%, #0b1017 100%);
+      border: 1px solid rgba(102, 192, 244, 0.25);
       border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 32px 95px rgba(0, 0, 0, 0.82);
       display: flex;
       flex-direction: column;
     }
@@ -182,8 +196,11 @@
       position: relative;
       padding: 36px 36px 32px;
       overflow: hidden;
-      border-bottom: 1px solid var(--border);
-      background: linear-gradient(135deg, #182840 0%, #0e1520 100%);
+      border-bottom: 1px solid rgba(102, 192, 244, 0.2);
+      background:
+        radial-gradient(ellipse 65% 80% at 8% 10%, rgba(52, 243, 254, 0.24), transparent 60%),
+        radial-gradient(ellipse 55% 70% at 92% 18%, rgba(255, 107, 107, 0.22), transparent 58%),
+        linear-gradient(135deg, #1d324d 0%, #131c2b 52%, #0e141b 100%);
     }
 
     .hero-mosaic {
@@ -191,7 +208,7 @@
       inset: 0;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      grid-auto-rows: 95px;
+      grid-auto-rows: 98px;
       gap: 4px;
       opacity: 0.24;
       pointer-events: none;
@@ -202,61 +219,355 @@
     .hero-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(14, 21, 32, 0.55) 0%, rgba(15, 20, 29, 0.96) 100%);
+      background:
+        linear-gradient(115deg, rgba(26, 159, 255, 0.14) 0%, transparent 40%, rgba(255, 107, 107, 0.14) 100%),
+        linear-gradient(180deg, rgba(14, 20, 27, 0.45) 0%, rgba(16, 22, 31, 0.96) 100%);
       pointer-events: none;
     }
 
-    .hero-content { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 24px; }
+    .hero-content { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 22px; }
     .hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; }
     .user-identity { display: flex; align-items: center; gap: 18px; }
 
-    .user-avatar {
-      width: 78px;
-      height: 78px;
-      border-radius: 12px;
-      border: 2px solid var(--aqua);
-      box-shadow: 0 0 24px rgba(52, 243, 254, 0.28);
-      object-fit: cover;
-      background: var(--surface-2);
+    .avatar-frame {
+      padding: 3px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--aqua), var(--blue), var(--coral));
+      box-shadow: 0 0 26px rgba(52, 243, 254, 0.34);
+      flex-shrink: 0;
     }
 
-    .replay-kicker { font-size: 0.82rem; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--aqua); margin-bottom: 4px; }
-    .hero-top h1 { font-size: 2.15rem; font-weight: 900; letter-spacing: -0.5px; color: #fff; line-height: 1.1; }
-    .hero-top h1 span { color: var(--cyan); }
-    .hero-subline { margin-top: 6px; font-size: 0.84rem; color: var(--muted); }
+    .user-avatar {
+      display: block;
+      width: 82px;
+      height: 82px;
+      border-radius: 11px;
+      object-fit: cover;
+      background: var(--steam-panel);
+    }
+
+    .replay-kicker {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #08111a;
+      background: linear-gradient(90deg, var(--aqua), var(--cyan));
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero-top h1 {
+      font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      color: #fff;
+      line-height: 1.08;
+    }
+    .hero-top h1 span {
+      background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-subline { margin-top: 6px; font-size: 0.85rem; color: #b7c6d9; }
 
     .hero-cta { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-    .steam-official-btn { background: linear-gradient(90deg, #2b7de9, #1a9fff); color: #fff; padding: 9px 16px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; }
+    .steam-official-btn {
+      background: linear-gradient(90deg, #2b7de9, #1a9fff);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 6px 20px rgba(26, 159, 255, 0.28);
+    }
     .year-pills { display: flex; gap: 6px; }
-    .year-pill { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--text); padding: 4px 10px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
-    .year-pill.active { background: var(--cyan); color: #09101a; border-color: var(--cyan); }
+    .year-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .year-pill.active { background: var(--aqua); color: #09101a; border-color: var(--aqua); }
 
-    .intro-headline { font-size: 1.2rem; font-weight: 700; color: #e2e8f0; }
+    .intro-headline {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      padding: 12px 16px;
+      border-left: 3px solid var(--aqua);
+      background: rgba(11, 17, 27, 0.56);
+      border-radius: 0 10px 10px 0;
+    }
     .intro-headline strong { color: var(--aqua); }
 
+    /* Highlight KPI + Top 3 */
     .highlights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .hl-card { position: relative; border-radius: 12px; overflow: hidden; min-height: 185px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid rgba(255, 255, 255, 0.1); background: linear-gradient(145deg, #1b283c 0%, #111824 100%); }
-    .hl-card.card-games { background: linear-gradient(145deg, #153448 0%, #0f1c29 100%); border-color: rgba(52, 243, 254, 0.28); }
-    .hl-card.card-ach { background: linear-gradient(145deg, #2a2142 0%, #131624 100%); border-color: rgba(136, 132, 216, 0.32); }
-    .hl-card.card-streak { background: linear-gradient(145deg, #3b242c 0%, #17141d 100%); border-color: rgba(214, 112, 112, 0.32); }
-    .hl-card-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.42; pointer-events: none; }
-    .hl-card-grad { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12, 17, 26, 0.3) 0%, rgba(12, 17, 26, 0.92) 100%); pointer-events: none; }
+    .hl-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 186px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(145deg, #1b283c 0%, #111824 100%);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+    }
+    .hl-card.card-games {
+      background: linear-gradient(145deg, #123e57 0%, #0d1c2b 100%);
+      border-color: rgba(52, 243, 254, 0.34);
+    }
+    .hl-card.card-ach {
+      background: linear-gradient(145deg, #2d224f 0%, #141727 100%);
+      border-color: rgba(155, 135, 245, 0.38);
+    }
+    .hl-card.card-streak {
+      background: linear-gradient(145deg, #4b242c 0%, #19141d 100%);
+      border-color: rgba(255, 107, 107, 0.38);
+    }
+    .hl-card.top-game-card.is-poster {
+      min-height: 230px;
+    }
+    .hl-card-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.44;
+      pointer-events: none;
+    }
+    .hl-card-grad {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 15, 24, 0.25) 0%, rgba(10, 15, 24, 0.94) 100%);
+      pointer-events: none;
+    }
     .hl-inner { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
     .hl-big { font-size: 2.35rem; font-weight: 900; line-height: 1; color: #fff; }
-    .hl-label { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--cyan); margin-top: 4px; }
-    .hl-diff { font-size: 0.76rem; color: var(--green); margin-top: 4px; font-weight: 600; }
-    .hl-subrow { display: flex; gap: 16px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-    .hl-subitem strong { display: block; font-size: 1.15rem; font-weight: 800; color: #fff; }
-    .hl-subitem span { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
-    .hl-game-title { font-size: 1.12rem; font-weight: 800; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85); }
+    .hl-label { font-size: 0.84rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: var(--cyan); margin-top: 5px; }
+    .card-ach .hl-label { color: #c4b5fd; }
+    .card-streak .hl-label { color: #fca5a5; }
+    .hl-diff { font-size: 0.76rem; color: var(--green); margin-top: 5px; font-weight: 600; }
+    .hl-date-range { font-size: 0.74rem; color: #d8dee9; margin-top: 4px; opacity: 0.85; }
+    .hl-subrow { display: flex; gap: 16px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12); flex-wrap: wrap; }
+    .hl-subitem strong { display: block; font-size: 1.12rem; font-weight: 800; color: #fff; }
+    .hl-subitem span { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .hl-top-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hl-rank-badge { font-size: 0.7rem; font-weight: 900; color: #09101a; background: linear-gradient(90deg, var(--gold), #ffb347); padding: 2px 8px; border-radius: 4px; letter-spacing: 0.6px; }
+    .hl-game-main { display: flex; align-items: flex-end; gap: 12px; margin-top: auto; }
+    .hl-poster-mini {
+      width: 62px;
+      aspect-ratio: 2 / 3;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+      background: #0b1018;
+    }
+    .hl-poster-mini.is-wide {
+      width: 96px;
+      aspect-ratio: 460 / 215;
+    }
+    .hl-game-title { font-size: 1.08rem; font-weight: 900; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9); line-height: 1.2; }
 
-    .poster-body { padding: 32px 36px 36px; display: flex; flex-direction: column; gap: 30px; }
+    /* Cuerpo principal */
+    .poster-body { padding: 32px 36px 38px; display: flex; flex-direction: column; gap: 30px; }
     .sec-header { margin-bottom: 16px; }
-    .sec-header h2 { font-size: 1.35rem; font-weight: 800; color: #fff; }
-    .sec-header p { font-size: 0.86rem; color: var(--muted); margin-top: 3px; }
+    .sec-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .sec-header h2, .sec-header-row h2 {
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.2px;
+    }
+    .sec-header p, .sec-header-row p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .sec-note { font-size: 0.78rem; color: var(--muted); }
 
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    /* Bloque de Plataforma + Racha */
+    .steam-extras-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+    }
+    .steam-kicker-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .platform-bar {
+      display: flex;
+      height: 13px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.06);
+      margin-bottom: 12px;
+    }
+    .platform-seg { height: 100%; }
+    .platform-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+    .platform-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    .session-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .session-pill {
+      font-size: 0.78rem;
+      background: rgba(102, 192, 244, 0.1);
+      border: 1px solid rgba(102, 192, 244, 0.22);
+      color: #dbeafe;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .streak-thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .streak-thumb {
+      width: 92px;
+      aspect-ratio: 460 / 215;
+      border-radius: 5px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #0d121b;
+    }
+
+    /* Gráfico mensual interactivo (barras 12 meses estilo Steam) */
+    .months-chart-scroll { overflow-x: auto; padding-bottom: 4px; }
+    .months-bars-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(42px, 1fr));
+      gap: 8px;
+      align-items: end;
+      height: 196px;
+      padding: 16px 4px 0;
+      min-width: 560px;
+    }
+    .month-bar-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      background: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+      transform: none;
+      font-family: inherit;
+    }
+    .month-bar-btn:hover { transform: none; opacity: 1; }
+    .month-bar-top { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .month-bar-track {
+      width: 100%;
+      max-width: 46px;
+      height: 132px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 6px 6px 3px 3px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .month-bar-fill {
+      width: 100%;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, var(--aqua) 0%, var(--blue) 100%);
+      transition: height 0.35s ease, filter 0.15s ease;
+    }
+    .month-bar-btn.is-peak .month-bar-fill {
+      background: linear-gradient(180deg, var(--amber) 0%, var(--coral) 100%);
+    }
+    .month-bar-btn:hover .month-bar-fill,
+    .month-bar-btn.is-active .month-bar-fill { filter: brightness(1.22); }
+    .month-bar-btn.is-active .month-bar-lbl,
+    .month-bar-btn.is-active .month-bar-top { color: #fff; font-weight: 800; }
+    .month-bar-lbl { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 8px; text-transform: uppercase; }
+
+    .month-detail-box {
+      margin-top: 16px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: rgba(27, 40, 56, 0.62);
+      border: 1px solid rgba(102, 192, 244, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .month-detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+    .month-detail-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .month-chip {
+      font-size: 0.77rem;
+      color: #e0f2fe;
+      background: rgba(26, 159, 255, 0.14);
+      border: 1px solid rgba(102, 192, 244, 0.26);
+      border-radius: 6px;
+      padding: 4px 8px;
+    }
+
+    /* Análisis comparativo */
     .comp-layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
-    .panel-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
     .median-list { display: flex; flex-direction: column; gap: 18px; }
     .median-item-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 0.92rem; }
     .median-item-top strong { color: var(--aqua); font-size: 1.05rem; }
@@ -273,6 +584,7 @@
     .donut-stat strong { font-size: 1.35rem; color: #fff; display: block; }
     .donut-stat span { font-size: 0.76rem; color: var(--muted); line-height: 1.35; display: block; margin-top: 2px; }
 
+    /* Radar + En cifras */
     .radar-social-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
     .radar-container { display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .social-rows { display: flex; flex-direction: column; gap: 7px; }
@@ -281,24 +593,66 @@
     .social-dots { flex: 1; border-bottom: 1px dotted rgba(255, 255, 255, 0.2); height: 1px; }
     .social-val { font-weight: 800; color: var(--cyan); min-width: 28px; text-align: right; }
 
+    /* Top 5 Spotlight */
     .spotlight-list { display: flex; flex-direction: column; gap: 18px; }
-    .spot-card { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); background: var(--surface); padding: 20px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: center; }
+    .spot-card {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(102, 192, 244, 0.16);
+      background: linear-gradient(135deg, #1b2838 0%, #111824 100%);
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
     .spot-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.18; pointer-events: none; }
+    .spot-bg-grad { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14, 20, 27, 0.92) 0%, rgba(14, 20, 27, 0.72) 55%, rgba(14, 20, 27, 0.88) 100%); pointer-events: none; }
     .spot-left, .spot-right { position: relative; z-index: 2; }
-    .spot-top-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
-    .rank-tag { background: var(--gold); color: #111; font-size: 0.72rem; font-weight: 900; padding: 2px 8px; border-radius: 4px; }
+    .spot-top-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .rank-tag { background: linear-gradient(90deg, var(--gold), #ffb347); color: #111; font-size: 0.72rem; font-weight: 900; padding: 2px 8px; border-radius: 4px; }
     .new-year-tag { background: rgba(52, 243, 254, 0.16); color: var(--aqua); border: 1px solid rgba(52, 243, 254, 0.35); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
-    .hours-tag { background: rgba(74, 222, 128, 0.14); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.3); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
-    .store-link { font-size: 0.74rem; color: var(--cyan); text-decoration: none; margin-left: auto; }
+    .first-played-tag { background: rgba(255, 255, 255, 0.08); color: #dbeafe; border: 1px solid rgba(255, 255, 255, 0.14); font-size: 0.71rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+    .store-link { font-size: 0.74rem; color: var(--cyan); text-decoration: none; margin-left: auto; font-weight: 600; }
+    .store-link:hover { text-decoration: underline; }
     .spot-hero-row { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
-    .spot-thumb { width: 148px; height: 69px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.15); flex-shrink: 0; background: #0b1018; }
-    .spot-title { font-size: 1.25rem; font-weight: 900; color: #fff; }
-    .spot-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: rgba(11, 15, 23, 0.78); padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.06); }
+    .spot-thumb {
+      width: 152px;
+      aspect-ratio: 460 / 215;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+      background: #0b1018;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+    .spot-thumb.is-poster {
+      width: 78px;
+      aspect-ratio: 2 / 3;
+    }
+    .spot-title { font-size: 1.28rem; font-weight: 900; color: #fff; line-height: 1.2; }
+    .spot-subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .spot-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: rgba(11, 15, 23, 0.8);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
     .spot-kpi strong { display: block; font-size: 1.05rem; font-weight: 800; color: #fff; }
-    .spot-kpi span { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
-    .spot-right { background: rgba(11, 15, 23, 0.78); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 10px; padding: 12px 14px; }
+    .spot-kpi span { font-size: 0.67rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.35px; }
+    .spot-right {
+      background: rgba(11, 15, 23, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
     .spot-chart-label { font-size: 0.74rem; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
 
+    /* Cuadrícula de 12 meses */
     .months-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
     .view-tabs { display: inline-flex; background: #0b0f17; padding: 4px; border-radius: 8px; border: 1px solid var(--border); }
     .view-tab { background: transparent; color: var(--muted); padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; }
@@ -307,7 +661,21 @@
     .months-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
     .months-grid.chrono-mode { grid-template-columns: repeat(2, 1fr); }
     .month-box { background: var(--surface); border-radius: 12px; padding: 14px; border: 1px solid var(--border); }
-    .month-box h4 { font-size: 0.92rem; font-weight: 800; color: var(--cyan); margin-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .month-box.is-peak-box { border-color: rgba(255, 154, 60, 0.45); background: linear-gradient(180deg, rgba(255, 107, 107, 0.08) 0%, var(--surface) 100%); }
+    .month-box h4 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .month-box.is-peak-box h4 { color: var(--amber); }
+    .month-meta-pill { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
     .mini-game { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; padding: 5px 0; gap: 8px; }
     .mini-game-info { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
     .mini-game-thumb { width: 48px; height: 22px; border-radius: 3px; object-fit: cover; flex-shrink: 0; display: none; }
@@ -316,14 +684,16 @@
     .first-badge { font-size: 0.65rem; background: rgba(52, 243, 254, 0.14); color: var(--aqua); padding: 1px 5px; border-radius: 3px; flex-shrink: 0; }
     .mini-game strong { color: var(--green); flex-shrink: 0; }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .highlights-grid { grid-template-columns: 1fr; }
-      .comp-layout, .radar-social-grid, .spot-card { grid-template-columns: 1fr; }
+      .steam-extras-grid, .comp-layout, .radar-social-grid, .spot-card { grid-template-columns: 1fr; }
       .months-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 560px) {
       .months-grid, .months-grid.chrono-mode { grid-template-columns: 1fr; }
       .replay-hero, .poster-body { padding: 20px; }
+      .spot-kpis { grid-template-columns: repeat(2, 1fr); }
+      .hero-cta { align-items: flex-start; }
     }
   </style>
 </head>
@@ -343,6 +713,7 @@
       <label for="dataFile" class="btn-file btn-sec">Subir HTML / JSON</label>
       <input type="file" id="dataFile" accept=".html,.htm,.txt,.json" onchange="handleFileUpload(event)" />
     </div>
+    <button type="button" class="btn-sec" id="btnCoverMode" onclick="toggleCoverMode()">🖼 Portada: Póster</button>
     <button type="button" class="btn-sec" onclick="openJsonModal()">🔍 JSON</button>
     <button type="button" class="btn-sec" onclick="copyShareLink()">🔗 Compartir</button>
     <button type="button" class="btn-png" onclick="downloadPoster()">⬇ PNG</button>
@@ -376,9 +747,11 @@
       <div class="hero-content">
         <div class="hero-top">
           <div class="user-identity">
-            <img id="avatarImg" class="user-avatar"
-                 src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"
-                 alt="Avatar">
+            <div class="avatar-frame">
+              <img id="avatarImg" class="user-avatar"
+                   src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"
+                   alt="Avatar">
+            </div>
             <div>
               <div class="replay-kicker" id="yearBadge">RESUMEN DEL AÑO 2026 EN STEAM</div>
               <h1>DE <span id="displayName">Steam User</span></h1>
@@ -403,6 +776,38 @@
     </div>
 
     <div class="poster-body">
+      <div class="steam-extras-grid" id="steamExtrasGrid">
+        <div class="panel-box" id="platformSection">
+          <div class="steam-kicker-label">
+            <span>Tiempo por plataforma</span>
+            <span id="platformMeta" style="color:var(--muted); font-weight:600;"></span>
+          </div>
+          <div id="platformBody"></div>
+        </div>
+
+        <div class="panel-box" id="streakBannerSection">
+          <div class="steam-kicker-label">
+            <span>Racha más larga</span>
+            <span id="streakRangeMeta" style="color:var(--muted); font-weight:600;"></span>
+          </div>
+          <div id="streakBody"></div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="sec-header-row">
+          <div>
+            <h2>Ritmo de juego durante el año</h2>
+            <p id="monthlyChartSub">Distribución mensual del tiempo registrado</p>
+          </div>
+          <span class="sec-note" data-html2canvas-ignore="true">Pasa el cursor o haz clic en un mes</span>
+        </div>
+        <div class="months-chart-scroll">
+          <div class="months-bars-grid" id="monthlyOverviewChart"></div>
+        </div>
+        <div class="month-detail-box" id="monthlyOverviewDetail"></div>
+      </div>
+
       <div>
         <div class="sec-header">
           <h2 id="compTitle">Análisis comparativo</h2>
@@ -413,7 +818,7 @@
           <div class="panel-box">
             <div class="donut-legend">
               <span><i class="leg-dot" style="background:#34f3fe"></i>Juegos nuevos</span>
-              <span><i class="leg-dot" style="background:#d67070"></i>Recientes</span>
+              <span><i class="leg-dot" style="background:#ff6b6b"></i>Recientes</span>
               <span><i class="leg-dot" style="background:#f4d760"></i>Clásicos</span>
             </div>
             <div class="donut-wrap" id="donutSection"></div>
@@ -469,6 +874,43 @@
     const MONTH_SHORT = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
     const AVAILABLE_YEARS = ["2022", "2023", "2024", "2025", "2026"];
     let lastPayload = null;
+    let coverMode = "poster"; // "poster" (600x900) | "header" (460x215)
+    let activeMonthRenderFn = null;
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function fmtNum(num, decimals = 1) {
+      const n = Number(num);
+      if (!Number.isFinite(n)) return "0";
+      return n.toLocaleString("es-PE", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function fmtDateUTC(unixSec) {
+      if (!unixSec) return "";
+      const d = new Date(Number(unixSec) * 1000);
+      if (Number.isNaN(d.getTime())) return "";
+      const day = d.getUTCDate();
+      const mon = MONTH_SHORT[d.getUTCMonth()].toLowerCase();
+      return `${day} ${mon}`;
+    }
+
+    function toggleCoverMode() {
+      coverMode = coverMode === "poster" ? "header" : "poster";
+      document.getElementById("btnCoverMode").textContent =
+        coverMode === "poster" ? "🖼 Portada: Póster" : "🖼 Portada: Horizontal";
+      if (lastPayload) renderDashboard(lastPayload);
+    }
 
     function openJsonModal() {
       const modal = document.getElementById("jsonModal");
@@ -482,18 +924,44 @@
     }
 
     function copyDebugJson() {
-      navigator.clipboard.writeText(document.getElementById("debugBox").textContent);
-      const status = document.getElementById("statusMsg");
-      status.className = "status-msg";
-      status.textContent = "JSON copiado al portapapeles.";
+      const text = document.getElementById("debugBox").textContent;
+      navigator.clipboard?.writeText(text).then(() => {
+        const status = document.getElementById("statusMsg");
+        status.className = "status-msg";
+        status.textContent = "JSON copiado al portapapeles.";
+      }).catch(() => {});
     }
 
     function getAssetUrl(appid, appAssets, type = "hero") {
       const entry = appAssets?.[appid];
       if (entry && entry[type]) return entry[type];
+      if (type === "poster") {
+        return `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/library_600x900_2x.jpg`;
+      }
       return type === "hero"
         ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/library_hero.jpg`
         : `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`;
+    }
+
+    function bindImageFallbacks(container) {
+      container.querySelectorAll("img[data-fallback]").forEach((img) => {
+        img.addEventListener("error", () => {
+          const fb = img.dataset.fallback;
+          if (fb && img.src !== fb) {
+            img.src = fb;
+            if (img.dataset.wideClass) {
+              img.classList.remove(img.dataset.removeClass || "is-poster");
+              img.classList.add(img.dataset.wideClass);
+            }
+            return;
+          }
+          if (img.dataset.hideOnError === "1") {
+            img.style.display = "none";
+          } else {
+            img.style.visibility = "hidden";
+          }
+        }, { once: true });
+      });
     }
 
     function findMetric(obj, keys, fallback = 0) {
@@ -596,10 +1064,11 @@
       const shareUrl = new URL(window.location.href);
       if (user) shareUrl.searchParams.set("user", user);
       shareUrl.searchParams.set("year", year);
-      navigator.clipboard.writeText(shareUrl.toString());
-      const status = document.getElementById("statusMsg");
-      status.className = "status-msg";
-      status.textContent = "Enlace directo copiado al portapapeles.";
+      navigator.clipboard?.writeText(shareUrl.toString()).then(() => {
+        const status = document.getElementById("statusMsg");
+        status.className = "status-msg";
+        status.textContent = "Enlace directo copiado al portapapeles.";
+      }).catch(() => {});
     }
 
     async function loadUserReplay() {
@@ -721,6 +1190,7 @@
       const summaryStats = pt.summary_stats || {};
       const streakObj = pt.playtime_streak || {};
       const byNumbers = pt.by_numbers || {};
+      const isPosterMode = coverMode === "poster";
 
       // Mapas auxiliares por appid desde pt.games y suma de segundos mensuales
       const gameExtraMap = {};
@@ -753,12 +1223,17 @@
 
       const sortedGames = sortGamesByPlaytimeDesc(pt.game_summary || [], false);
       const userName = profile?.personaname || steamId;
-      const totalYearHours = Math.round(Number(totals.total_playtime_seconds || 0) / 3600);
+      const totalYearSec = Number(totals.total_playtime_seconds || 0) ||
+        Object.values(totalSecondsByApp).reduce((acc, s) => acc + s, 0);
+      const totalYearHours = totalYearSec / 3600;
+      const totalSessions = Number(totals.total_sessions || 0);
+      const avgSessionHrs = totalSessions > 0 ? totalYearHours / totalSessions : 0;
 
+      // Cabecera
       document.getElementById("yearBadge").textContent = `RESUMEN DEL AÑO ${year} EN STEAM`;
       document.getElementById("displayName").textContent = userName;
       document.getElementById("steamIdSub").textContent = totalYearHours > 0
-        ? `SteamID: ${steamId} • ${totalYearHours.toLocaleString()} horas registradas en ${year}`
+        ? `SteamID: ${steamId} • ${Math.round(totalYearHours).toLocaleString("es-PE")} h registradas • ${totalSessions.toLocaleString("es-PE")} sesiones`
         : `SteamID: ${steamId}`;
 
       if (/^\d{17}$/.test(String(steamId))) {
@@ -769,16 +1244,19 @@
       }
 
       document.getElementById("yearPills").innerHTML = AVAILABLE_YEARS.map(y =>
-        `<button type="button" class="year-pill ${y === String(year) ? "active" : ""}" onclick="selectYearPill('${y}')">${y}</button>`
+        `<button type="button" class="year-pill ${y === String(year) ? "active" : ""}" onclick="selectYearPill('${escapeHtml(y)}')">${escapeHtml(y)}</button>`
       ).join("");
 
-      document.getElementById("introHeadline").innerHTML = `¡Este año <strong>${userName}</strong> jugó a muchos juegos nuevos y desbloqueó bastantes logros!`;
+      document.getElementById("introHeadline").innerHTML =
+        `¡Este año <strong>${escapeHtml(userName)}</strong> jugó a muchos juegos nuevos y desbloqueó bastantes logros!`;
       document.getElementById("compTitle").textContent = `Análisis comparativo de ${userName}`;
       document.getElementById("compSub").textContent = `Así ha sido el año de ${userName} en comparación con el resto de la comunidad de Steam`;
       document.getElementById("radarSub").textContent = `Tipos de juegos a los que ${userName} dedicó más tiempo en ${year}`;
       document.getElementById("spotlightTitle").textContent = `Veamos en detalle a qué juegos jugó más ${userName}...`;
       document.getElementById("monthsTitle").textContent = `Mira a qué juegos jugó ${userName} este año`;
+      document.getElementById("monthlyChartSub").textContent = `Distribución mensual del tiempo registrado de ${userName} en ${year}`;
 
+      // Mosaico hero
       const mosaicIds = Array.from(new Set(sortedGames.map(g => g.appid))).slice(0, 12);
       while (mosaicIds.length > 0 && mosaicIds.length < 12) {
         mosaicIds.push(...mosaicIds.slice(0, 12 - mosaicIds.length));
@@ -786,7 +1264,7 @@
       document.getElementById("heroMosaic").innerHTML = mosaicIds.map(id => {
         const hero = getAssetUrl(id, appAssets, "hero");
         const header = getAssetUrl(id, appAssets, "header");
-        return `<img src="${hero}" alt="" onerror="this.onerror=null;this.src='${header}'">`;
+        return `<img src="${escapeHtml(hero)}" alt="" data-fallback="${escapeHtml(header)}" data-hide-on-error="1">`;
       }).join("");
 
       // KPIs principales
@@ -807,17 +1285,22 @@
       const setsCompleted = findMetric(summaryStats, ["achievement_sets_completed", "completed_games", "perfect_games"], 0);
 
       const longestStreak = findMetric(streakObj, ["longest_consecutive_days", "consecutive_days", "streak_days"], 0);
-      const streakGames = Array.isArray(streakObj.streak_games)
-        ? streakObj.streak_games.length
-        : (Array.isArray(streakObj.games) ? streakObj.games.length : 0);
-      const totalSessions = Number(totals.total_sessions || 0);
+      const rawStreakGames = Array.isArray(streakObj.streak_games)
+        ? streakObj.streak_games
+        : (Array.isArray(streakObj.games) ? streakObj.games : []);
+      const streakGameIds = rawStreakGames
+        .map(item => (typeof item === "object" && item !== null ? (item.appid ?? item.id) : item))
+        .filter(Boolean);
+      const streakStart = streakObj.rtime_start ?? streakObj.rtime_longest_consecutive_days_start ?? null;
+      const streakEnd = streakStart && longestStreak > 0 ? Number(streakStart) + (longestStreak - 1) * 86400 : null;
+      const streakRangeLabel = streakStart && streakEnd ? `${fmtDateUTC(streakStart)} – ${fmtDateUTC(streakEnd)}` : "";
 
       const prevGames = findMetric(previousYearStats, ["games_played", "total_games_played"], 0);
       const prevAch = findMetric(previousYearStats, ["achievements_unlocked", "total_achievements"], 0);
       const prevStreak = findMetric(previousYearStats, ["longest_consecutive_days", "consecutive_days"], 0);
 
       const diffText = (curr, prev, unit) => (prev && curr > prev)
-        ? `<div class="hl-diff">+${(curr - prev).toLocaleString()} ${unit} más que el año pasado</div>`
+        ? `<div class="hl-diff">+${(curr - prev).toLocaleString("es-PE")} ${escapeHtml(unit)} más que el año pasado</div>`
         : "";
 
       const top3 = sortedGames.slice(0, 3);
@@ -830,19 +1313,28 @@
         const sec = Number(extra.stats?.total_playtime_seconds || totalSecondsByApp[g.appid] || 0);
         const hrs = sec > 0 ? `${Math.round(sec / 3600)}h` : "-";
         const heroImg = getAssetUrl(g.appid, appAssets, "hero");
-        const fallbackImg = getAssetUrl(g.appid, appAssets, "header");
+        const headerImg = getAssetUrl(g.appid, appAssets, "header");
+        const posterImg = getAssetUrl(g.appid, appAssets, "poster");
 
         return `
-          <div class="hl-card">
-            <img class="hl-card-bg" src="${heroImg}" alt="${gName}" onerror="this.onerror=null;this.src='${fallbackImg}'">
+          <div class="hl-card top-game-card ${isPosterMode ? "is-poster" : ""}">
+            <img class="hl-card-bg" src="${escapeHtml(heroImg)}" alt="${escapeHtml(gName)}" data-fallback="${escapeHtml(headerImg)}" data-hide-on-error="1">
             <div class="hl-card-grad"></div>
             <div class="hl-inner">
-              <div style="font-size:0.72rem; font-weight:800; color:var(--gold); letter-spacing:0.8px;">TOP #${idx + 1} DEL AÑO</div>
-              <div class="hl-game-title">${gName}</div>
+              <div class="hl-top-head">
+                <span class="hl-rank-badge">TOP #${idx + 1}</span>
+                ${g.new_this_year ? `<span class="new-year-tag" style="font-size:0.65rem;">Nuevo en ${escapeHtml(year)}</span>` : ""}
+              </div>
+              <div class="hl-game-main">
+                ${isPosterMode ? `
+                  <img class="hl-poster-mini" src="${escapeHtml(posterImg)}" alt="${escapeHtml(gName)}" data-fallback="${escapeHtml(headerImg)}" data-wide-class="is-wide">
+                ` : ""}
+                <div class="hl-game-title">${escapeHtml(gName)}</div>
+              </div>
               <div class="hl-subrow">
                 <div class="hl-subitem"><strong>${pctInfo.label}</strong><span>del tiempo</span></div>
-                <div class="hl-subitem"><strong>${sessions.toLocaleString()}</strong><span>sesiones</span></div>
-                <div class="hl-subitem"><strong>${streak > 0 ? streak + 'd' : hrs}</strong><span>${streak > 0 ? 'racha' : 'horas'}</span></div>
+                <div class="hl-subitem"><strong>${sessions.toLocaleString("es-PE")}</strong><span>sesiones</span></div>
+                <div class="hl-subitem"><strong>${streak > 0 ? `${streak}d` : hrs}</strong><span>${streak > 0 ? "racha" : "horas"}</span></div>
               </div>
             </div>
           </div>
@@ -853,14 +1345,14 @@
         <div class="hl-card card-games">
           <div class="hl-inner">
             <div>
-              <div class="hl-big">${Number(gamesPlayed).toLocaleString()}</div>
+              <div class="hl-big">${Number(gamesPlayed).toLocaleString("es-PE")}</div>
               <div class="hl-label">juegos jugados</div>
               ${diffText(gamesPlayed, prevGames, "juegos")}
             </div>
             <div class="hl-subrow">
-              <div class="hl-subitem"><strong>${Number(newGames).toLocaleString()}</strong><span>nuevos</span></div>
-              <div class="hl-subitem"><strong>${Number(demosPlayed).toLocaleString()}</strong><span>demos</span></div>
-              <div class="hl-subitem"><strong>${Number(playtestsPlayed).toLocaleString()}</strong><span>pruebas</span></div>
+              <div class="hl-subitem"><strong>${Number(newGames).toLocaleString("es-PE")}</strong><span>nuevos</span></div>
+              <div class="hl-subitem"><strong>${Number(demosPlayed).toLocaleString("es-PE")}</strong><span>demos</span></div>
+              <div class="hl-subitem"><strong>${Number(playtestsPlayed).toLocaleString("es-PE")}</strong><span>pruebas</span></div>
             </div>
           </div>
         </div>
@@ -868,13 +1360,13 @@
         <div class="hl-card card-ach">
           <div class="hl-inner">
             <div>
-              <div class="hl-big">${Number(achievements).toLocaleString()}</div>
+              <div class="hl-big">${Number(achievements).toLocaleString("es-PE")}</div>
               <div class="hl-label">logros desbloqueados</div>
               ${diffText(achievements, prevAch, "logros")}
             </div>
             <div class="hl-subrow">
-              <div class="hl-subitem"><strong>${Number(rareAchievements).toLocaleString()}</strong><span>logros raros</span></div>
-              <div class="hl-subitem"><strong>${Number(setsCompleted).toLocaleString()}</strong><span>sets completados</span></div>
+              <div class="hl-subitem"><strong>${Number(rareAchievements).toLocaleString("es-PE")}</strong><span>logros raros</span></div>
+              <div class="hl-subitem"><strong>${Number(setsCompleted).toLocaleString("es-PE")}</strong><span>sets completados</span></div>
             </div>
           </div>
         </div>
@@ -882,18 +1374,194 @@
         <div class="hl-card card-streak">
           <div class="hl-inner">
             <div>
-              <div class="hl-big">${Number(longestStreak).toLocaleString()} días</div>
+              <div class="hl-big">${Number(longestStreak).toLocaleString("es-PE")} días</div>
               <div class="hl-label">racha más larga</div>
+              ${streakRangeLabel ? `<div class="hl-date-range">${escapeHtml(streakRangeLabel)}</div>` : ""}
               ${diffText(longestStreak, prevStreak, "días")}
             </div>
             <div class="hl-subrow">
-              <div class="hl-subitem"><strong>${Number(streakGames).toLocaleString()}</strong><span>juegos en racha</span></div>
-              <div class="hl-subitem"><strong>${totalSessions.toLocaleString()}</strong><span>sesiones</span></div>
+              <div class="hl-subitem"><strong>${streakGameIds.length.toLocaleString("es-PE")}</strong><span>juegos en racha</span></div>
+              <div class="hl-subitem"><strong>${totalSessions.toLocaleString("es-PE")}</strong><span>sesiones</span></div>
             </div>
           </div>
         </div>
         ${top3CardsHtml}
       `;
+
+      // Bloque Plataforma / Sesiones
+      const osItems = [
+        { label: "Windows", value: Number(totals.windows_sessions || 0), color: "#66c0f4" },
+        { label: "Steam Deck", value: Number(totals.deck_sessions || 0), color: "#ff9a3c" },
+        { label: "Linux", value: Number(totals.linux_sessions || 0), color: "#a3e635" },
+        { label: "macOS", value: Number(totals.macos_sessions || 0), color: "#c084fc" },
+        { label: "Steam Machine", value: Number(totals.steam_machine_sessions || 0), color: "#f472b6" }
+      ].filter(x => x.value > 0);
+      const osSum = osItems.reduce((acc, x) => acc + x.value, 0) || totalSessions || 1;
+      const controllerSessions = Number(totals.controller_sessions || 0);
+      const controllerPct = totalSessions > 0 ? (controllerSessions / totalSessions) * 100 : 0;
+      const vrSessions = Number(totals.vr_sessions || 0);
+
+      document.getElementById("platformMeta").textContent =
+        `Mando: ${fmtNum(controllerPct, 1)}% · VR: ${vrSessions} sesiones`;
+
+      document.getElementById("platformBody").innerHTML = osItems.length > 0 ? `
+        <div class="platform-bar">
+          ${osItems.map(it => `<div class="platform-seg" style="width:${(it.value / osSum) * 100}%;background:${it.color};" title="${escapeHtml(it.label)}: ${it.value} sesiones"></div>`).join("")}
+        </div>
+        <div class="platform-legend">
+          ${osItems.map(it => `<span><i class="platform-dot" style="background:${it.color};"></i>${escapeHtml(it.label)} · <strong>${fmtNum((it.value / osSum) * 100, 1)}%</strong> (${it.value})</span>`).join("")}
+        </div>
+        <div class="session-pills">
+          <span class="session-pill"><strong>${fmtNum(totalYearHours, 1)} h</strong> totales</span>
+          <span class="session-pill"><strong>${fmtNum(totalYearHours / 24, 1)} días</strong> jugados</span>
+          <span class="session-pill"><strong>${fmtNum(avgSessionHrs, 2)} h</strong> por sesión</span>
+        </div>
+      ` : `<p style="font-size:0.84rem; color:var(--muted);">Sin desglose de plataformas en este resumen.</p>`;
+
+      // Bloque Racha + juegos en racha
+      document.getElementById("streakRangeMeta").textContent =
+        streakRangeLabel || `${Number(longestStreak).toLocaleString("es-PE")} días seguidos`;
+
+      document.getElementById("streakBody").innerHTML = streakGameIds.length > 0 ? `
+        <div style="font-size:0.86rem; color:#dbeafe;">
+          <strong>${Number(longestStreak).toLocaleString("es-PE")} días consecutivos</strong> jugando a <strong>${streakGameIds.length}</strong> ${streakGameIds.length === 1 ? "título" : "títulos"}:
+        </div>
+        <div class="streak-thumbs">
+          ${streakGameIds.slice(0, 12).map(id => {
+            const label = appNames[id] || `AppID ${id}`;
+            const thumb = getAssetUrl(id, appAssets, "header");
+            return `<img class="streak-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(label)}" title="${escapeHtml(label)}" data-hide-on-error="1" data-fallback="">`;
+          }).join("")}
+        </div>
+      ` : `<p style="font-size:0.84rem; color:var(--muted);">Racha registrada: <strong>${Number(longestStreak).toLocaleString("es-PE")} días consecutivos</strong>.</p>`;
+
+      // Procesar los 12 meses ordenados por rtime_month
+      const processedMonths = MONTH_NAMES.map((mName, idx) => {
+        const mObj = monthsByCalendarIdx[idx];
+        if (!mObj) return { idx, mName, sec: 0, hours: 0, sessions: 0, yearPct: 0, items: [] };
+
+        const appDetailMap = {};
+        (mObj.appid || []).forEach(entry => {
+          if (entry && entry.appid) appDetailMap[entry.appid] = entry;
+        });
+
+        const monthRawSec = Number(mObj.stats?.total_playtime_seconds || 0);
+        const baseList = (mObj.game_summary && mObj.game_summary.length)
+          ? mObj.game_summary
+          : (mObj.appid || []);
+
+        const mergedItems = baseList.map(item => {
+          const detail = appDetailMap[item.appid] || item;
+          const sec = Number(detail.stats?.total_playtime_seconds || 0);
+          const sessions = Number(detail.stats?.total_sessions || item.total_sessions || 0);
+          const globalGame = sortedGames.find(sg => Number(sg.appid) === Number(item.appid));
+          return {
+            appid: item.appid,
+            rawRel100: item.relative_playtime_percentagex100,
+            sec,
+            sessions,
+            isNewThisYear: Boolean(globalGame?.new_this_year)
+          };
+        });
+
+        const monthSec = monthRawSec > 0 ? monthRawSec : mergedItems.reduce((acc, it) => acc + it.sec, 0);
+        const monthSessions = Number(mObj.stats?.total_sessions || 0) || mergedItems.reduce((acc, it) => acc + it.sessions, 0);
+        const yearPct = mObj.stats?.total_playtime_percentagex100 != null
+          ? Number(mObj.stats.total_playtime_percentagex100) / 100
+          : (totalYearSec > 0 && monthSec > 0 ? (monthSec / totalYearSec) * 100 : 0);
+
+        const finalizedItems = mergedItems.map(it => {
+          const rel100 = Number(
+            it.rawRel100 ??
+            (monthSec > 0 && it.sec > 0 ? Math.round((it.sec / monthSec) * 10000) : 0)
+          );
+          const pctInfo = formatPctFromBasis(rel100, it.sec > 0 || it.sessions > 0);
+          return {
+            ...it,
+            rel100,
+            pct: pctInfo.pct,
+            pctLabel: pctInfo.label
+          };
+        }).sort((a, b) => (b.rel100 - a.rel100) || (b.sec - a.sec));
+
+        return {
+          idx,
+          mName,
+          sec: monthSec,
+          hours: monthSec / 3600,
+          sessions: monthSessions,
+          yearPct,
+          items: finalizedItems
+        };
+      });
+
+      // Gráfico de barras mensual interactivo (12 meses)
+      const hasHoursData = processedMonths.some(m => m.hours > 0);
+      const metricValues = processedMonths.map(m => hasHoursData ? m.hours : m.yearPct);
+      const maxMonthVal = Math.max(...metricValues, 1);
+      const peakMonthIdx = metricValues.reduce((best, val, i) => (val > metricValues[best] ? i : best), 0);
+
+      document.getElementById("monthlyOverviewChart").innerHTML = processedMonths.map((m, i) => {
+        const val = metricValues[i];
+        const barH = val > 0 ? Math.max((val / maxMonthVal) * 100, 4) : 0;
+        const labelTop = val > 0 ? (hasHoursData ? `${Math.round(m.hours)}h` : `${fmtNum(m.yearPct, 0)}%`) : "—";
+        const cls = ["month-bar-btn"];
+        if (i === peakMonthIdx && val > 0) cls.push("is-peak", "is-active");
+        return `
+          <button type="button" class="${cls.join(" ")}" data-m-idx="${i}">
+            <span class="month-bar-top">${labelTop}</span>
+            <span class="month-bar-track"><span class="month-bar-fill" style="height:${barH}%"></span></span>
+            <span class="month-bar-lbl">${MONTH_SHORT[i]}</span>
+          </button>
+        `;
+      }).join("");
+
+      const detailBox = document.getElementById("monthlyOverviewDetail");
+      const monthBtns = document.querySelectorAll("#monthlyOverviewChart .month-bar-btn");
+
+      activeMonthRenderFn = (idx) => {
+        const m = processedMonths[idx];
+        monthBtns.forEach(b => b.classList.toggle("is-active", Number(b.dataset.mIdx) === idx));
+        const val = metricValues[idx];
+
+        if (!m || (val <= 0 && m.items.length === 0)) {
+          detailBox.innerHTML = `
+            <div class="month-detail-head">
+              <strong>${escapeHtml(MONTH_NAMES[idx])} ${escapeHtml(year)}</strong>
+              <span style="color:var(--muted);">Sin actividad registrada en este mes.</span>
+            </div>
+          `;
+          return;
+        }
+
+        const avgHrs = m.sessions > 0 && m.hours > 0 ? m.hours / m.sessions : 0;
+        const statsParts = [];
+        if (m.hours > 0) statsParts.push(`${fmtNum(m.hours, 1)} h`);
+        if (m.yearPct > 0) statsParts.push(`${fmtNum(m.yearPct, 1)}% del año`);
+        if (m.sessions > 0) statsParts.push(`${m.sessions} sesiones`);
+        if (avgHrs > 0) statsParts.push(`${fmtNum(avgHrs, 2)} h/sesión`);
+
+        const chips = m.items.slice(0, 6).map(it => {
+          const label = appNames[it.appid] || `AppID ${it.appid}`;
+          const right = it.sec > 0 ? `${fmtNum(it.sec / 3600, 1)} h` : it.pctLabel;
+          return `<span class="month-chip">${escapeHtml(label)} · ${escapeHtml(right)}</span>`;
+        }).join("");
+
+        detailBox.innerHTML = `
+          <div class="month-detail-head">
+            <strong>${escapeHtml(m.mName)} ${escapeHtml(year)} ${idx === peakMonthIdx && val > 0 ? "· Mes pico" : ""}</strong>
+            <span style="color:var(--cyan); font-weight:700;">${escapeHtml(statsParts.join(" · ") || `${m.items.length} juegos`)}</span>
+          </div>
+          ${chips ? `<div class="month-detail-chips">${chips}</div>` : ""}
+        `;
+      };
+
+      monthBtns.forEach(btn => {
+        const idx = Number(btn.dataset.mIdx);
+        btn.addEventListener("click", () => activeMonthRenderFn(idx));
+        btn.addEventListener("mouseenter", () => activeMonthRenderFn(idx));
+      });
+      activeMonthRenderFn(peakMonthIdx);
 
       // Análisis comparativo con percentiles y medianas oficiales de by_numbers
       const calcPercentile = (val, median) => {
@@ -909,19 +1577,19 @@
       const compMetrics = [
         {
           label: `${userName} desbloqueó`,
-          value: `${Number(achievements).toLocaleString()} logros`,
+          value: `${Number(achievements).toLocaleString("es-PE")} logros`,
           pct: Number(byNumbers.achievements_pct || calcPercentile(achievements, achMed)),
           median: achMed
         },
         {
           label: `${userName} jugó a`,
-          value: `${Number(gamesPlayed).toLocaleString()} juegos`,
+          value: `${Number(gamesPlayed).toLocaleString("es-PE")} juegos`,
           pct: Number(byNumbers.games_played_pct || calcPercentile(gamesPlayed, gamesMed)),
           median: gamesMed
         },
         {
           label: `La racha más larga fue de`,
-          value: `${Number(longestStreak).toLocaleString()} días`,
+          value: `${Number(longestStreak).toLocaleString("es-PE")} días`,
           pct: Number(byNumbers.game_streak_pct || calcPercentile(longestStreak, streakMed)),
           median: streakMed
         }
@@ -930,8 +1598,8 @@
       document.getElementById("medianBars").innerHTML = compMetrics.map(m => `
         <div>
           <div class="median-item-top">
-            <span>${m.label}</span>
-            <strong>${m.value}</strong>
+            <span>${escapeHtml(m.label)}</span>
+            <strong>${escapeHtml(m.value)}</strong>
           </div>
           <div class="median-bar-bg">
             <div class="median-bar-fill" style="width:${m.pct}%"></div>
@@ -949,11 +1617,11 @@
         <div class="donut-metrics">
           <div class="donut-stat">
             <strong>${newPct}%</strong>
-            <span>Nuevos lanzamientos: tiempo de juego de ${userName} en títulos lanzados en ${year}</span>
+            <span>Nuevos lanzamientos: tiempo de juego de ${escapeHtml(userName)} en títulos lanzados en ${escapeHtml(year)}</span>
           </div>
           <div class="donut-stat steam-avg">
             <strong>10%</strong>
-            <span>Promedio de todos los usuarios de Steam en lanzamientos de ${year}</span>
+            <span>Promedio de todos los usuarios de Steam en lanzamientos de ${escapeHtml(year)}</span>
           </div>
         </div>
       `;
@@ -986,51 +1654,11 @@
 
       document.getElementById("socialRows").innerHTML = socialItems.map(item => `
         <div class="social-row ${item.val === 0 ? "muted-row" : ""}">
-          <span>${item.label}</span>
+          <span>${escapeHtml(item.label)}</span>
           <div class="social-dots"></div>
-          <span class="social-val">${item.val > 0 ? item.val.toLocaleString() : "-"}</span>
+          <span class="social-val">${item.val > 0 ? item.val.toLocaleString("es-PE") : "-"}</span>
         </div>
       `).join("");
-
-      // Procesar los 12 meses ordenados por rtime_month
-      const processedMonths = MONTH_NAMES.map((mName, idx) => {
-        const mObj = monthsByCalendarIdx[idx];
-        if (!mObj) return { mName, items: [] };
-
-        const appDetailMap = {};
-        (mObj.appid || []).forEach(entry => {
-          if (entry && entry.appid) appDetailMap[entry.appid] = entry;
-        });
-
-        const monthTotalSec = Number(mObj.stats?.total_playtime_seconds || 0);
-        const baseList = (mObj.game_summary && mObj.game_summary.length)
-          ? mObj.game_summary
-          : (mObj.appid || []);
-
-        const mergedItems = baseList.map(item => {
-          const detail = appDetailMap[item.appid] || item;
-          const sec = Number(detail.stats?.total_playtime_seconds || 0);
-          const rel100 = Number(
-            item.relative_playtime_percentagex100 ??
-            (monthTotalSec > 0 && sec > 0 ? Math.round((sec / monthTotalSec) * 10000) : 0)
-          );
-          const sessions = Number(detail.stats?.total_sessions || item.total_sessions || 0);
-          const pctInfo = formatPctFromBasis(rel100, sec > 0 || sessions > 0);
-          const globalGame = sortedGames.find(sg => Number(sg.appid) === Number(item.appid));
-
-          return {
-            appid: item.appid,
-            rel100,
-            sec,
-            sessions,
-            pct: pctInfo.pct,
-            pctLabel: pctInfo.label,
-            isNewThisYear: Boolean(globalGame?.new_this_year)
-          };
-        }).sort((a, b) => (b.rel100 - a.rel100) || (b.sec - a.sec));
-
-        return { mName, items: mergedItems };
-      });
 
       // Top 5 juegos en detalle (Spotlight)
       const top5 = sortedGames.slice(0, 5);
@@ -1041,10 +1669,14 @@
         const sessions = Number(g.total_sessions || 0);
         const streak = findMetric(extra, ["longest_consecutive_days", "longest_streak", "consecutive_days"], 0);
         const totalSec = Number(extra.stats?.total_playtime_seconds || totalSecondsByApp[g.appid] || 0);
-        const totalHrs = totalSec > 0 ? Math.round(totalSec / 3600) : 0;
+        const totalHrs = totalSec > 0 ? totalSec / 3600 : 0;
+        const avgHrs = totalHrs > 0 && sessions > 0 ? totalHrs / sessions : 0;
+        const firstPlayed = extra.rtime_first_played || g.rtime_first_played || null;
 
         const heroImg = getAssetUrl(g.appid, appAssets, "hero");
         const headerImg = getAssetUrl(g.appid, appAssets, "header");
+        const posterImg = getAssetUrl(g.appid, appAssets, "poster");
+        const thumbSrc = isPosterMode ? posterImg : headerImg;
 
         const monthlySeries = processedMonths.map(pm => {
           const found = pm.items.find(it => Number(it.appid) === Number(g.appid));
@@ -1053,28 +1685,33 @@
 
         return `
           <div class="spot-card">
-            <img class="spot-bg" src="${heroImg}" alt="" onerror="this.onerror=null;this.src='${headerImg}'">
+            <img class="spot-bg" src="${escapeHtml(heroImg)}" alt="" data-fallback="${escapeHtml(headerImg)}" data-hide-on-error="1">
+            <div class="spot-bg-grad"></div>
             <div class="spot-left">
               <div class="spot-top-meta">
                 <span class="rank-tag">#${idx + 1} DEL AÑO</span>
                 ${g.new_this_year ? `<span class="new-year-tag">Empezado este año</span>` : ""}
-                <a class="store-link" href="https://store.steampowered.com/app/${g.appid}" target="_blank" rel="noopener">Ver página de la tienda ↗</a>
+                ${firstPlayed ? `<span class="first-played-tag">Inicio: ${escapeHtml(fmtDateUTC(firstPlayed))}</span>` : ""}
+                <a class="store-link" href="https://store.steampowered.com/app/${encodeURIComponent(g.appid)}" target="_blank" rel="noopener">Ver página de la tienda ↗</a>
               </div>
               <div class="spot-hero-row">
-                <img class="spot-thumb" src="${headerImg}" alt="${name}" onerror="this.style.visibility='hidden'">
-                <div class="spot-title">${name}</div>
+                <img class="spot-thumb ${isPosterMode ? "is-poster" : ""}" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(name)}" data-fallback="${escapeHtml(headerImg)}" data-remove-class="is-poster">
+                <div>
+                  <div class="spot-title">${escapeHtml(name)}</div>
+                  ${avgHrs > 0 ? `<div class="spot-subtitle">${fmtNum(avgHrs, 2)} h promedio por sesión</div>` : ""}
+                </div>
               </div>
               <div class="spot-kpis">
                 <div class="spot-kpi"><strong>${pctInfo.label}</strong><span>del tiempo</span></div>
-                <div class="spot-kpi"><strong>${sessions.toLocaleString()}</strong><span>sesiones</span></div>
-                <div class="spot-kpi"><strong>${streak > 0 ? streak + 'd' : '-'}</strong><span>días seguidos</span></div>
-                <div class="spot-kpi"><strong>${totalHrs > 0 ? totalHrs.toLocaleString() + ' h' : '-'}</strong><span>jugadas</span></div>
+                <div class="spot-kpi"><strong>${sessions.toLocaleString("es-PE")}</strong><span>sesiones</span></div>
+                <div class="spot-kpi"><strong>${streak > 0 ? `${streak}d` : "-"}</strong><span>días seguidos</span></div>
+                <div class="spot-kpi"><strong>${totalHrs > 0 ? `${Math.round(totalHrs).toLocaleString("es-PE")} h` : "-"}</strong><span>jugadas</span></div>
               </div>
             </div>
 
             <div class="spot-right">
               <div class="spot-chart-label">
-                <span>Actividad mensual en ${year}</span>
+                <span>Actividad mensual en ${escapeHtml(year)}</span>
                 <span style="color:var(--coral); font-weight:700;">% del mes</span>
               </div>
               ${buildMiniBarChartSvg(monthlySeries)}
@@ -1084,7 +1721,9 @@
       }).join("");
 
       // Cuadrícula de 12 meses
-      document.getElementById("monthsGrid").innerHTML = processedMonths.map(({ mName, items }) => {
+      document.getElementById("monthsGrid").innerHTML = processedMonths.map((pm, idx) => {
+        const { mName, items, hours } = pm;
+        const isPeak = idx === peakMonthIdx && metricValues[idx] > 0;
         const topMonthGames = items.slice(0, 5);
 
         const listHtml = topMonthGames.length
@@ -1094,8 +1733,8 @@
               return `
                 <div class="mini-game">
                   <div class="mini-game-info">
-                    <img class="mini-game-thumb" src="${thumb}" alt="" onerror="this.style.display='none'">
-                    <span class="mini-game-name" title="${gName}">${gName}</span>
+                    <img class="mini-game-thumb" src="${escapeHtml(thumb)}" alt="" data-hide-on-error="1" data-fallback="">
+                    <span class="mini-game-name" title="${escapeHtml(gName)}">${escapeHtml(gName)}</span>
                     ${mg.isNewThisYear ? `<span class="first-badge">Nuevo</span>` : ""}
                   </div>
                   <strong>${mg.pctLabel}</strong>
@@ -1104,13 +1743,19 @@
             }).join("")
           : `<div style="font-size:0.76rem; color:var(--muted)">Sin actividad registrada</div>`;
 
+        const rightLabel = hours > 0
+          ? `${Math.round(hours)}h · ${items.length} juegos`
+          : `${items.length} juegos`;
+
         return `
-          <div class="month-box">
-            <h4><span>${mName}</span><span style="font-size:0.72rem; color:var(--muted)">${items.length} juegos</span></h4>
+          <div class="month-box ${isPeak ? "is-peak-box" : ""}">
+            <h4><span>${escapeHtml(mName)}</span><span class="month-meta-pill">${escapeHtml(rightLabel)}</span></h4>
             ${listHtml}
           </div>
         `;
       }).join("");
+
+      bindImageFallbacks(document.getElementById("poster"));
     }
 
     function buildDonutSvg(newPct, recPct, oldPct) {
@@ -1125,7 +1770,7 @@
         <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex-shrink:0">
           <g transform="rotate(-90 ${cx} ${cy})">
             <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#34f3fe" stroke-width="${strokeW}" stroke-dasharray="${seg1} ${circ}" stroke-dashoffset="0" />
-            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#d67070" stroke-width="${strokeW}" stroke-dasharray="${seg2} ${circ}" stroke-dashoffset="${-seg1}" />
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ff6b6b" stroke-width="${strokeW}" stroke-dasharray="${seg2} ${circ}" stroke-dashoffset="${-seg1}" />
             <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f4d760" stroke-width="${strokeW}" stroke-dasharray="${seg3} ${circ}" stroke-dashoffset="${-(seg1 + seg2)}" />
           </g>
           <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">${newPct}%</text>
@@ -1163,15 +1808,15 @@
       const labels = items.map((item, i) => {
         const [x, y] = getPoint(i, maxR + 18);
         const anchor = Math.abs(x - cx) < 12 ? "middle" : (x > cx ? "start" : "end");
-        const shortLabel = item.label.length > 24 ? item.label.slice(0, 22) + "…" : item.label;
-        return `<text x="${x}" y="${y + 4}" text-anchor="${anchor}" fill="#e2e8f0" font-size="11" font-weight="700">${shortLabel}</text>`;
+        const rawLabel = item.label.length > 24 ? `${item.label.slice(0, 22)}…` : item.label;
+        return `<text x="${x}" y="${y + 4}" text-anchor="${anchor}" fill="#e2e8f0" font-size="11" font-weight="700">${escapeHtml(rawLabel)}</text>`;
       }).join("");
 
       return `
         <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}">
           ${rings}
           ${axes}
-          <polygon points="${polyPts}" fill="rgba(136, 132, 216, 0.55)" stroke="#8884d8" stroke-width="2.5" />
+          <polygon points="${polyPts}" fill="rgba(155, 135, 245, 0.5)" stroke="#9b87f5" stroke-width="2.5" />
           ${labels}
         </svg>
       `;
@@ -1182,14 +1827,16 @@
       const chartH = h - padB - padT;
       const chartW = w - padL - 6;
       const maxV = Math.max(...values, 20);
+      const peakV = Math.max(...values, 0);
       const colW = chartW / 12;
 
       const bars = values.map((v, i) => {
         const barH = Math.max(v > 0 ? 4 : 0, (v / maxV) * chartH);
         const x = padL + i * colW + 4;
         const y = padT + (chartH - barH);
+        const fill = v > 0 && v === peakV ? "#ff9a3c" : "#ff6b6b";
         return `
-          <rect x="${x}" y="${y}" width="${colW - 8}" height="${barH}" rx="2" fill="#d67070" />
+          <rect x="${x}" y="${y}" width="${colW - 8}" height="${barH}" rx="2" fill="${fill}" />
           <text x="${x + (colW - 8) / 2}" y="${h - 5}" text-anchor="middle" fill="#93a3b8" font-size="9">${MONTH_SHORT[i]}</text>
         `;
       }).join("");
@@ -1219,6 +1866,7 @@
       clone.style.width = original.offsetWidth + "px";
 
       clone.querySelectorAll("img").forEach(img => {
+        if (img.style.display === "none" || img.style.visibility === "hidden") return;
         const src = img.getAttribute("src");
         if (src && src.startsWith("http")) {
           img.setAttribute("crossorigin", "anonymous");
@@ -1228,7 +1876,7 @@
 
       document.body.appendChild(clone);
       try {
-        const canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: "#0f141d" });
+        const canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: "#0e141b" });
         const name = document.getElementById("displayName").textContent.replace(/\s+/g, "_");
         const year = document.getElementById("yearSelect").value;
         const a = document.createElement("a");
